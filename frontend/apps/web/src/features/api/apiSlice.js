@@ -1,9 +1,10 @@
 // services/apiSlice.js
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { logout } from '../auth/authSlice';
+import { getApiBase } from '../../utils/apiBase';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL || `http://localhost:8585`,
+  baseUrl: getApiBase(),
   credentials: 'include', // This sends cookies automatically
   prepareHeaders: (headers, { getState }) => {
     // Get token from auth state if available

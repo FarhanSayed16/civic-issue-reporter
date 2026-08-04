@@ -1,5 +1,6 @@
 // src/features/api/notifications.api.js
 import { apiSlice } from "./apiSlice";
+import { getWsBase } from "../../utils/apiBase";
 
 export const notificationsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,7 +15,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
         try {
           await cacheDataLoaded;
           
-          const ws = new WebSocket(`ws://localhost:8000/notifications/ws/updates/${arg}`);
+          const ws = new WebSocket(`${getWsBase()}/notifications/ws/updates/${arg}`);
           
           ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
@@ -45,7 +46,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
         try {
           await cacheDataLoaded;
           
-          const ws = new WebSocket(`ws://localhost:8000/notifications/updates/${arg}`);
+          const ws = new WebSocket(`${getWsBase()}/notifications/updates/${arg}`);
           
           ws.onmessage = (event) => {
             const data = JSON.parse(event.data);

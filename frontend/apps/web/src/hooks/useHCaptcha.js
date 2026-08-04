@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { apiUrl } from '../utils/apiBase';
 
 export const useHCaptcha = () => {
   const [siteKey, setSiteKey] = useState(null);
@@ -8,7 +9,7 @@ export const useHCaptcha = () => {
   useEffect(() => {
     const fetchSiteKey = async () => {
       try {
-        const response = await fetch('http://localhost:8585/auth/hcaptcha/site-key');
+        const response = await fetch(apiUrl('/auth/hcaptcha/site-key'));
         if (!response.ok) {
           throw new Error('Failed to fetch hCaptcha site key');
         }

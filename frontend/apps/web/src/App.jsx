@@ -8,11 +8,11 @@ import { store, persistor } from './store/store';
 import AuthInitializer from './AuthInitializer';
 import { loadEncryptionConfig } from './lib/crypto';
 import { apiSlice } from './features/api/apiSlice';
+import { getApiBase } from './utils/apiBase';
 
 export default function App() {
   useEffect(() => {
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8585';
-    loadEncryptionConfig(apiBase);
+    loadEncryptionConfig(getApiBase());
   }, []);
   return (
     <Provider store={store}>
