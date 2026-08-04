@@ -60,8 +60,9 @@ class WebSocketService {
         return;
       }
 
-      // Create WebSocket connection
-      const wsUrl = `ws://localhost:8585/notifications/ws/updates/${this.userId}?token=${this.token}`;
+      // Create WebSocket connection (uses VITE_API_URL → wss in production)
+      const { getWsBase } = await import('../utils/apiBase');
+      const wsUrl = `${getWsBase()}/notifications/ws/updates/${this.userId}?token=${this.token}`;
       console.log('Connecting to WebSocket:', wsUrl);
       console.log('User ID:', this.userId);
       console.log('Token length:', this.token.length);
