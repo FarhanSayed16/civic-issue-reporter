@@ -12,7 +12,10 @@ import { setSelectedIssue } from '@/store/slices/uiSlice';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 import { isDemoMode } from '@/utils/demoMode';
+<<<<<<< HEAD
 import { getApiBase } from '@/utils/apiBase';
+=======
+>>>>>>> c15d572a66ef4968b09bceea659b0f00fd1c32cf
 import { 
   AlertTriangle, Trash2, Droplets, Flame, Building2, Cpu, Syringe, TreePine, Gauge, Waves, Package, 
   AlertCircle, CircleAlert, Search, Filter, X, MapPin, Clock, User, ThumbsUp, Image as ImageIcon,

@@ -1,7 +1,10 @@
 // src/features/api/analytics.api.js
 import { apiSlice } from "./apiSlice";
 import { isDemoMode, getMockAnalytics } from "@/utils/demoMode";
+<<<<<<< HEAD
 import { getApiBase } from "@/utils/apiBase";
+=======
+>>>>>>> c15d572a66ef4968b09bceea659b0f00fd1c32cf
 
 export const analyticsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -17,7 +20,11 @@ export const analyticsApi = apiSlice.injectEndpoints({
         const token = state?.auth?.token;
         
         // Make authenticated request
+<<<<<<< HEAD
         const response = await fetch(`${getApiBase()}/analytics/stats`, {
+=======
+        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8585'}/analytics/stats`, {
+>>>>>>> c15d572a66ef4968b09bceea659b0f00fd1c32cf
           headers: {
             'Authorization': token ? `Bearer ${token}` : '',
             'Content-Type': 'application/json',
