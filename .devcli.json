@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "services": {
+    "dbs": {
+      "type": "docker",
+      "path": ".",
+      "cmd": "docker compose -f docker-compose.yml up -d",
+      "restart": false,
+      "autoLaunch": true
+    },
+    "civic_issue_backend": {
+      "type": "python",
+      "path": "civic_issue_backend",
+      "cmd": "uvicorn app.main:app --reload --host 0.0.0.0",
+      "module": "app.main:app",
+      "restart": false,
+      "autoLaunch": true
+    }
+  }
+}

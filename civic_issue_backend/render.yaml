@@ -1,0 +1,36 @@
+# Optional Render Blueprint — wire secrets in the Render dashboard (do not commit .env)
+services:
+  - type: web
+    name: swachhcity-api
+    runtime: python
+    rootDir: civic_issue_backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DB_SCHEMA
+        value: swachhcity
+      - key: DEMO_MODE
+        value: "false"
+      - key: AI_ENABLE_AUTOTAG
+        value: "false"
+      - key: STORAGE_PROVIDER
+        value: cloudinary
+      - key: CLOUDINARY_FOLDER
+        value: swachhcity
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

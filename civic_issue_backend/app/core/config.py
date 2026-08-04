@@ -1,4 +1,6 @@
 import os
+from typing import List
+
 from pydantic import BaseSettings
 
 # Optional dotenv import - not required if .env file is not used
@@ -7,19 +9,20 @@ try:
     DOTENV_AVAILABLE = True
 except ImportError:
     DOTENV_AVAILABLE = False
+
     def load_dotenv(path):
         pass  # No-op if dotenv is not installed
 
 # Load environment variables from .env file
 # Get the directory where this config.py file is located
 config_dir = os.path.dirname(os.path.abspath(__file__))
-# Go up two levels to reach the project root (app/core -> app -> project root)
+# Go up two levels to reach the backend root (app/core -> app -> civic_issue_backend)
 project_root = os.path.dirname(os.path.dirname(config_dir))
-env_path = os.path.join(project_root, '.env')
+env_path = os.path.join(project_root, ".env")
 
-# Load the .env file from the project root (if dotenv is available)
 if DOTENV_AVAILABLE:
     load_dotenv(env_path)
+
 
 def get_obfuscated_encryption_key():
     """Get the obfuscated encryption key"""
@@ -27,32 +30,108 @@ def get_obfuscated_encryption_key():
         from .key_manager import get_encryption_key
         return get_encryption_key()
     except Exception:
-        # Fallback to environment variable or empty string
         return os.getenv("ENCRYPTION_KEY", "")
 
+
+def _env_bool(name: str, default: str = "false") -> bool:
+    return os.getenv(name, default).lower() in ("1", "true", "yes", "on")
+
+
+def _parse_cors_origins() -> List[str]:
+    raw = os.getenv("CORS_ORIGINS", "")
+    defaults = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+    ]
+    if not raw.strip():
+        return defaults
+    origins = [o.strip() for o in raw.split(",") if o.strip()]
+    # Always allow local dev hosts unless PRODUCTION requires only explicit list
+    if os.getenv("APP_ENV", "development").lower() != "production":
+        for d in defaults:
+            if d not in origins:
+                origins.append(d)
+    return origins
+
+
 class Settings(BaseSettings):
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./civic_issues.db")
-    REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-    S3_BUCKET: str = os.getenv("S3_BUCKET", "civic-issues")
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecret")
-    ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
-    ENCRYPTION_KEY: str = ""  # Will be set by property
-    YOLO_MODEL_PATH: str = os.getenv("YOLO_MODEL_PATH", "models/yolo/best.pt")
-    AI_ENABLE_AUTOTAG: bool = os.getenv("AI_ENABLE_AUTOTAG", "false").lower() == "true"
-    
-    # ✅ Load from .env, not hardcoded
-    HCAPTCHA_SECRET_KEY: str = os.getenv("HCAPTCHA_SECRET_KEY", "")
-    HCAPTCHA_SITE_KEY: str = os.getenv("HCAPTCHA_SITE_KEY", "")
-    
-    # ⚠️ DEMO MODE: Temporary flag to bypass duplicate detection for demo/testing
-    # Set DEMO_MODE=false in .env to disable. Currently enabled by default for testing.
-    # This allows multiple issue submissions from same location during demo recording.
-    # IMPORTANT: Set DEMO_MODE=false in production!
-    DEMO_MODE: bool = os.getenv("DEMO_MODE", "true").lower() == "true"
+    APP_ENV: str = "development"
+    DB_SCHEMA: str = "swachhcity"
+    DATABASE_URL: str = "sqlite:///./civic_issues.db"
+    DIRECT_URL: str = ""
+    REDIS_URL: str = ""
+    S3_BUCKET: str = "civic-issues"
+    SECRET_KEY: str = "supersecret"
+    ALGORITHM: str = "HS256"
+    ENCRYPTION_KEY: str = ""
+    YOLO_MODEL_PATH: str = "models/yolo/best.pt"
+    AI_ENABLE_AUTOTAG: bool = False
+    HCAPTCHA_SECRET_KEY: str = ""
+    HCAPTCHA_SITE_KEY: str = ""
+    DEMO_MODE: bool = False
+    STORAGE_PROVIDER: str = "local"
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_FOLDER: str = "swachhcity"
+    # Keep as plain string so pydantic does not JSON-parse comma lists
+    CORS_ORIGINS_RAW: str = ""
+
+    class Config:
+        env_file = env_path
+        case_sensitive = False
+        # Fields filled in __init__ after parsing; ignore env for complex names we handle manually
+        fields = {
+            "ENCRYPTION_KEY": {"env": "ENCRYPTION_KEY"},
+            "CORS_ORIGINS_RAW": {"env": "CORS_ORIGINS"},
+            "S3_BUCKET": {"env": ["S3_BUCKET", "S3_BUCKET_NAME"]},
+            "CLOUDINARY_API_SECRET": {"env": ["CLOUDINARY_API_SECRET", "CLOUDINARY_SECRET_KEY"]},
+            "CLOUDINARY_CLOUD_NAME": {"env": ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_NAME"]},
+        }
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.ENCRYPTION_KEY = get_obfuscated_encryption_key()
+        # Prefer dotenv values with explicit bool/list handling that BaseSettings can mangle
+        self.DATABASE_URL = os.getenv("DATABASE_URL", self.DATABASE_URL)
+        self.DIRECT_URL = os.getenv("DIRECT_URL", self.DIRECT_URL)
+        self.DB_SCHEMA = os.getenv("DB_SCHEMA", self.DB_SCHEMA)
+        self.APP_ENV = os.getenv("APP_ENV", self.APP_ENV)
+        self.SECRET_KEY = os.getenv("SECRET_KEY", self.SECRET_KEY)
+        self.ALGORITHM = os.getenv("ALGORITHM", self.ALGORITHM)
+        self.DEMO_MODE = _env_bool("DEMO_MODE", "false")
+        self.AI_ENABLE_AUTOTAG = _env_bool("AI_ENABLE_AUTOTAG", "false")
+        self.STORAGE_PROVIDER = (
+            os.getenv("STORAGE_PROVIDER", self.STORAGE_PROVIDER) or "local"
+        ).lower()
+        self.CLOUDINARY_CLOUD_NAME = os.getenv(
+            "CLOUDINARY_CLOUD_NAME",
+            os.getenv("CLOUDINARY_NAME", self.CLOUDINARY_CLOUD_NAME),
+        )
+        self.CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", self.CLOUDINARY_API_KEY)
+        self.CLOUDINARY_API_SECRET = os.getenv(
+            "CLOUDINARY_API_SECRET",
+            os.getenv("CLOUDINARY_SECRET_KEY", self.CLOUDINARY_API_SECRET),
+        )
+        self.CLOUDINARY_FOLDER = os.getenv("CLOUDINARY_FOLDER", self.CLOUDINARY_FOLDER)
+        self.REDIS_URL = os.getenv("REDIS_URL", self.REDIS_URL)
+        self.S3_BUCKET = os.getenv(
+            "S3_BUCKET", os.getenv("S3_BUCKET_NAME", self.S3_BUCKET)
+        )
+        self.ENCRYPTION_KEY = get_obfuscated_encryption_key() or os.getenv(
+            "ENCRYPTION_KEY", self.ENCRYPTION_KEY
+        )
+        object.__setattr__(self, "CORS_ORIGINS", _parse_cors_origins())
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV.lower() == "production"
+
+    @property
+    def is_postgres(self) -> bool:
+        url = (self.DATABASE_URL or "").lower()
+        return url.startswith("postgresql") or url.startswith("postgres")
 
 
 settings = Settings()

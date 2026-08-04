@@ -54,3 +54,5 @@ class IssueUpdate(BaseModel):
 class UploadInitiateResponse(BaseModel):
     url: str
     expires_in: int
+    public_url: Optional[str] = None
+    provider: Optional[str] = None

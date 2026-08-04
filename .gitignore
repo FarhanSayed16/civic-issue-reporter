@@ -4,12 +4,23 @@ __pycache__/
 .idea/
 .vscode/
 civic_issue_backend/.venv/
-civic_issue_backend/.env
 civic_issue_backend/nginx_logs/
 frontend/apps/web/node_modules/
 frontend/apps/mobile/.dart_tool/
 frontend/apps/mobile/build/
 .venv
+
+# Secrets — never commit
+.env
+.env.*
+!.env.sample
+!**/.env.sample
+**/.env
+**/.env.local
+**/.env.production
+civic_issue_backend/.env
+frontend/apps/web/.env
+frontend/apps/web/.env.local
 
 
 

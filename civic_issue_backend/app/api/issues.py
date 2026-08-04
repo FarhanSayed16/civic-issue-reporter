@@ -15,17 +15,31 @@ storage_service = StorageService()
 
 @router.post("/initiate-upload", response_model=UploadInitiateResponse)
 def initiate_upload(filename: str):
-    """Step 1: Get secure upload URL for photo. Local disk uploads are disabled."""
-    # Enforce cloud storage usage only; avoid saving files on backend filesystem
-    if getattr(storage_service, "provider", "local").lower() == "local":
-        raise HTTPException(status_code=400, detail="Direct uploads disabled. Configure S3/MinIO storage.")
+    """Step 1: Get upload URL/instructions for photo storage."""
+    provider = getattr(storage_service, "provider", "local").lower()
+    if provider == "local":
+        raise HTTPException(
+            status_code=400,
+            detail="Local disk uploads disabled. Set STORAGE_PROVIDER=cloudinary (or s3).",
+        )
     upload_data = storage_service.generate_presigned_upload(filename)
     return upload_data
 
+
 @router.put("/upload/{filename}")
-async def upload_file_local(filename: str, file: bytes = Body(...)):
-    """Local upload endpoint disabled to prevent saving files on backend."""
-    raise HTTPException(status_code=400, detail="Local uploads are disabled. Use presigned S3/MinIO uploads.")
+async def upload_file(filename: str, file: bytes = Body(...)):
+    """Receive file body and store via Cloudinary / S3 when configured."""
+    provider = getattr(storage_service, "provider", "local").lower()
+    if provider == "local":
+        raise HTTPException(
+            status_code=400,
+            detail="Local uploads are disabled. Configure cloudinary or s3.",
+        )
+    try:
+        public_url = storage_service.upload_bytes(file, filename)
+        return {"url": public_url, "public_url": public_url, "provider": provider}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {e}")
 
 @router.post("", response_model=IssueOut)
 @limiter.limit("20/minute")  # Rate limit: 20 issue creations per minute per user

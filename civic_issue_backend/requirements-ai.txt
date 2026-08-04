@@ -1,0 +1,5 @@
+# Optional AI stack — install only for local ML / paid GPU hosts
+# pip install -r requirements-ai.txt
+-r requirements.txt
+ultralytics==8.2.103
+torch>=2.0.0
