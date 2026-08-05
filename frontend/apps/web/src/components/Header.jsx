@@ -106,8 +106,8 @@ const Header = () => {
   };
 
   return (
-<header className="bg-primary text-white shadow-lg sticky top-0 z-[1000]">
-      <div className="container mx-auto px-4 sm:px-8 py-4 flex justify-between items-center">
+<header className="bg-primary text-white shadow-lg fixed top-0 left-0 right-0 z-[1000] h-14">
+      <div className="w-full px-4 sm:px-6 py-3 flex justify-between items-center">
         {/* Logo */}
         <Link to="/home" className="text-2xl font-display font-bold text-white tracking-tight">
           SwachhCity
@@ -126,7 +126,7 @@ const Header = () => {
               onFocus={() => setShowSuggestions(true)}
               onKeyDown={handleSearchKey}
               placeholder="Search for issues..."
-              className="w-full pl-10 pr-4 py-2 rounded-full text-gray-800 focus:ring-2 focus:ring-accent-light focus:outline-none transition-all duration-300"
+              className="w-full pl-10 pr-4 py-1.5 rounded-full text-sm text-gray-800 focus:ring-2 focus:ring-accent-light focus:outline-none transition-all duration-300"
             />
             <FontAwesomeIcon icon={faSearch} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>

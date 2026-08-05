@@ -32,8 +32,12 @@ import { IssueList } from '@/components';
 import { IssueDetailsPanel } from '@/components/IssueDetailsPanel';
 import { Loader } from '@/components';
 import { QuickReportForm } from '@/components/QuickReportForm';
+import {
+  STATUS_FILTER_OPTIONS,
+  deriveDashboardKpis,
+} from '@/utils/issueStatus';
 
-// Enhanced StatCard with count-up animation and gradients
+// Enhanced StatCard with count-up animation
 function StatCard({ title, value, icon, color, bgColor, trend, delay = 0 }) {
   const [displayValue, setDisplayValue] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
@@ -73,28 +77,22 @@ function StatCard({ title, value, icon, color, bgColor, trend, delay = 0 }) {
   }, [value, isVisible]);
 
   return (
-    <div 
+    <div
       ref={cardRef}
-      className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden"
+      className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm hover:shadow-medium transition-all duration-300 transform hover:-translate-y-1 group"
       style={{ animationDelay: `${delay}ms` }}
     >
-      {/* Gradient background overlay on hover */}
-      <div className={`absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-300 bg-gradient-to-br ${bgColor.replace('bg-', 'from-')} to-transparent`}></div>
-      
       <div className="relative flex items-center">
-        <div className={`p-3 rounded-xl ${bgColor} shadow-md group-hover:scale-110 transition-transform duration-300`}>
+        <div className={`p-3 rounded-xl ${bgColor} group-hover:scale-110 transition-transform duration-300`}>
           {icon}
         </div>
         <div className="flex-1 min-w-0 ml-4">
-          <div className={`text-2xl font-bold ${color} leading-tight`}>
+          <div className={`text-3xl font-bold tabular-nums ${color} tracking-tight`}>
             {isVisible ? displayValue : 0}
           </div>
-          <div className="text-xs font-medium text-gray-600 mt-1">{title}</div>
+          <div className="text-sm font-semibold text-neutral-600 mt-1">{title}</div>
           {trend && (
-            <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-1">
-              <TrendingUp size={10} />
-              {trend}
-            </div>
+            <div className="text-[11px] font-medium text-neutral-400 mt-1">{trend}</div>
           )}
         </div>
       </div>
@@ -116,17 +114,18 @@ StatCard.propTypes = {
 function FilterButton({ active, onClick, children, count }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 flex items-center gap-2 ${
+      className={`w-full px-3 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-between gap-2 ${
         active
-          ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md scale-105'
-          : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:shadow-sm'
+          ? 'bg-primary text-white shadow-md'
+          : 'bg-white text-neutral-600 hover:bg-neutral-50 hover:text-primary border border-neutral-100'
       }`}
     >
-      <span className="truncate">{children}</span>
+      <span className="truncate text-left">{children}</span>
       {count !== undefined && (
-        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-          active ? 'bg-white/20 text-white' : 'bg-white text-gray-600'
+        <span className={`text-[10px] px-2 py-0.5 rounded-full tabular-nums font-bold ${
+          active ? 'bg-white/20 text-white' : 'bg-neutral-100 text-neutral-500'
         }`}>
           {count}
         </span>
@@ -147,25 +146,27 @@ function FilterSection({ title, children, icon, defaultOpen = false }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   
   return (
-    <div className="mb-3">
+    <div className="mb-4">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between w-full p-2 text-left text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-lg transition-all duration-200"
+        className="flex items-center justify-between w-full text-left mb-2 px-1 py-1 hover:opacity-80 transition-opacity"
       >
         <div className="flex items-center gap-2">
           {icon}
-          <span>{title}</span>
+          <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider">{title}</span>
         </div>
         <ChevronDown 
-          className={`w-4 h-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+          size={14} 
+          className={`text-neutral-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} 
         />
       </button>
       <div 
-        className={`overflow-hidden transition-all duration-300 ${
-          isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        className={`overflow-hidden transition-all duration-300 ease-in-out origin-top ${
+          isOpen ? 'max-h-[800px] opacity-100 scale-y-100' : 'max-h-0 opacity-0 scale-y-0'
         }`}
       >
-        <div className="mt-2 space-y-2 pl-1">
+        <div className="pt-1 pb-2">
           {children}
         </div>
       </div>
@@ -176,7 +177,7 @@ function FilterSection({ title, children, icon, defaultOpen = false }) {
 FilterSection.propTypes = {
   title: PropTypes.string.isRequired,
   children: PropTypes.node.isRequired,
-  icon: PropTypes.node.isRequired,
+  icon: PropTypes.node,
   defaultOpen: PropTypes.bool,
 };
 
@@ -189,11 +190,10 @@ export default function HomePage() {
   const [quickReportOpen, setQuickReportOpen] = useState(false);
   const [mapLoaded, setMapLoaded] = useState(false);
 
-  // State for filters
   const [filters, setFilters] = useState({
-    status: 'All Status',
+    status: 'All statuses',
     category: 'All Categories',
-    sortBy: 'date'
+    sortBy: 'date',
   });
 
   // Pagination state
@@ -205,12 +205,7 @@ export default function HomePage() {
   const { data: stats, isLoading: statsLoading, isError: statsError } = useGetAnalyticsStatsQuery();
   
   // Filter options
-  const statusOptions = [
-    { label: 'All Status', value: 'All Status' },
-    { label: 'Reported', value: 'new' },
-    { label: 'Cleanup In Progress', value: 'in_progress' },
-    { label: 'Cleaned Up', value: 'resolved' }
-  ];
+  const statusOptions = STATUS_FILTER_OPTIONS;
   const categoryOptions = ['All Categories', 'Open Garbage Dump', 'Plastic Pollution', 'Open Burning', 'Water Body Pollution', 'Construction Waste', 'Electronic Waste (E-Waste)', 'Biomedical Waste', 'Green Space Degradation', 'Drainage Blockage', 'Water Pollution / Contaminated Water', 'Garbage Overflow', 'Illegal Dumping / Litter', 'Other Environmental Issues'];
   const sortOptions = [
     { value: 'date', label: 'Date' },
@@ -218,39 +213,45 @@ export default function HomePage() {
     { value: 'status', label: 'Status' }
   ];
 
-  // Process issues for better map display
-  const processIssuesForMap = (issues) => {
-    if (!issues) return [];
-    
+  // Normalize lat/lng (API uses lat/lng; older map code used latitude/longitude)
+  const processIssuesForMap = (issueList) => {
+    if (!issueList) return [];
+
     const locationMap = new Map();
-    
-    return issues.map((issue, index) => {
-      const locationKey = `${issue.latitude}_${issue.longitude}`;
-      
+
+    return issueList.map((issue) => {
+      const lat = parseFloat(issue.lat ?? issue.latitude);
+      const lng = parseFloat(issue.lng ?? issue.longitude);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) {
+        return { ...issue, lat: 19.076, lng: 72.8777, hasOffset: false };
+      }
+
+      const locationKey = `${lat.toFixed(4)}_${lng.toFixed(4)}`;
+
       if (locationMap.has(locationKey)) {
         const count = locationMap.get(locationKey);
         locationMap.set(locationKey, count + 1);
-        
-        const offset = count * 0.0001;
-        const angle = (count * 60) * (Math.PI / 180);
-        
+        const offset = count * 0.00012;
+        const angle = count * 50 * (Math.PI / 180);
         return {
           ...issue,
-          latitude: parseFloat(issue.latitude) + (Math.cos(angle) * offset),
-          longitude: parseFloat(issue.longitude) + (Math.sin(angle) * offset),
-          originalLatitude: issue.latitude,
-          originalLongitude: issue.longitude,
-          hasOffset: true
-        };
-      } else {
-        locationMap.set(locationKey, 1);
-        return {
-          ...issue,
-          latitude: parseFloat(issue.latitude),
-          longitude: parseFloat(issue.longitude),
-          hasOffset: false
+          lat: lat + Math.cos(angle) * offset,
+          lng: lng + Math.sin(angle) * offset,
+          latitude: lat + Math.cos(angle) * offset,
+          longitude: lng + Math.sin(angle) * offset,
+          hasOffset: true,
         };
       }
+
+      locationMap.set(locationKey, 1);
+      return {
+        ...issue,
+        lat,
+        lng,
+        latitude: lat,
+        longitude: lng,
+        hasOffset: false,
+      };
     });
   };
 
@@ -260,7 +261,7 @@ export default function HomePage() {
     
     let filtered = [...issues];
     
-    if (filters.status !== 'All Status') {
+    if (filters.status !== 'All statuses') {
       filtered = filtered.filter(issue => issue.status === filters.status);
     }
     
@@ -303,10 +304,13 @@ export default function HomePage() {
     setCurrentPage(1);
   }, [filters]);
 
+  // Dashboard KPIs from the same issue list (avoids wrong API field names)
+  const kpis = useMemo(() => deriveDashboardKpis(issues || []), [issues]);
+
   // Count issues for each filter
   const getStatusCount = (statusValue) => {
     if (!issues) return 0;
-    if (statusValue === 'All Status') return issues.length;
+    if (statusValue === 'All statuses') return issues.length;
     return issues.filter(issue => issue.status === statusValue).length;
   };
 
@@ -322,240 +326,194 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Loading state
-  if (issuesLoading || statsLoading) {
+  // Loading state — only wait on issues; stats can load soft
+  if (issuesLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <Loader />
       </div>
     );
   }
 
   return (
-    <div className="h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 flex flex-col"> 
+    <div className="min-h-0 flex flex-col bg-mainBg -m-6 animate-fade-in"> 
       
-      {/* Welcome Message / Onboarding Tooltip */}
+      {/* Welcome */}
       {showOnboardingTooltip && (
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 border-b border-green-200 px-4 py-3 flex items-center justify-between animate-slide-down">
-          <div className="flex items-center gap-3">
-            <Info className="h-5 w-5 text-green-600" />
+        <div className="bg-primary/5 border-b border-primary/10 px-5 py-3 flex items-center justify-between">
+          <div className="flex items-start gap-3">
+            <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div>
-              <p className="text-sm font-medium text-gray-800">
-                Welcome to SwachhCity! Help monitor environmental health in your city.
+              <p className="text-sm font-medium text-neutral-800">
+                Welcome to SwachhCity
               </p>
-              <p className="text-xs text-gray-600 mt-0.5">
-                Start by reporting environmental issues → Track their status → See your impact
+              <p className="text-xs text-neutral-600 mt-0.5">
+                Report environmental issues, track cleanups, and monitor your city&apos;s progress.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => {
               setShowOnboardingTooltip(false);
               localStorage.setItem('swachhcity_onboarding_seen', 'true');
             }}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-neutral-500 hover:text-neutral-700 p-1"
+            aria-label="Dismiss welcome"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {/* Enhanced Top Header Bar */}
-      <div className="h-16 bg-white/80 backdrop-blur-sm border-b border-gray-200/50 flex items-center justify-between px-6 flex-shrink-0 shadow-sm">
-        <div className="flex items-center gap-4">
-          <div className="p-2 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg shadow-md">
-            <LayoutDashboard className="text-white" size={18} />
+      {/* Top bar */}
+      <div className="h-14 bg-white border-b border-neutral-200 flex items-center justify-between px-5 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2 bg-primary rounded-lg shrink-0">
+            <LayoutDashboard className="text-white" size={16} />
           </div>
-          <div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
-              Monitor Environmental Health in Your City
+          <div className="min-w-0">
+            <h1 className="text-base font-semibold text-primary truncate">
+              City environmental dashboard
             </h1>
-            <p className="text-xs text-gray-500">Real-time environmental monitoring dashboard</p>
+            <p className="text-xs text-neutral-500">Live reports and hotspot map</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <button 
+            type="button"
             onClick={() => setQuickReportOpen(true)}
-            className="px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg hover:scale-105"
-            title="Quick Report"
+            className="px-3.5 py-2 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
           >
-            <Sparkles size={16} />
-            Quick Report
+            <Sparkles size={14} />
+            Quick report
           </button>
           <button 
+            type="button"
             onClick={() => refetch()}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all duration-200 hover:rotate-180"
+            className="p-2 text-neutral-500 hover:text-primary hover:bg-neutral-100 rounded-lg transition-colors"
             title="Refresh data"
           >
-            <RefreshCw size={18} />
+            <RefreshCw size={16} />
           </button>
-          <div className="text-sm text-gray-600 font-medium px-3 py-1.5 bg-gray-50 rounded-lg">
-            {filteredIssues.length} / {issues?.length || 0} reports
+          <div className="hidden sm:block text-xs text-neutral-600 font-medium px-2.5 py-1.5 bg-neutral-100 rounded-md tabular-nums">
+            {filteredIssues.length} of {issues?.length || 0}
           </div>
         </div>
       </div>
 
-      {/* Real-Time Notifications Banner */}
-      {stats && stats.resolved_today > 0 && (
-        <div className="bg-gradient-to-r from-blue-500 via-green-500 to-teal-500 p-4 border-b border-blue-600/20 shadow-lg animate-fade-in">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/20 rounded-full backdrop-blur-sm animate-pulse">
-                <Sparkles className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <p className="text-white font-semibold text-sm">
-                  🎉 {stats.resolved_today} cleanup{stats.resolved_today > 1 ? 's' : ''} completed today!
-                </p>
-                <p className="text-white/90 text-xs">Your city is getting cleaner</p>
-              </div>
+      {/* Impact strip — brand navy/teal, not neon rainbow */}
+      <div className="bg-primary px-5 py-4 border-b border-primary-dark">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-white/10 rounded-lg">
+              <Leaf className="h-5 w-5 text-accent-light" />
             </div>
-            <TrendingUp className="h-6 w-6 text-white animate-bounce" />
+            <div>
+              <h3 className="text-white font-semibold text-sm tracking-tight">Community impact</h3>
+              <p className="text-white/65 text-xs">Based on reports in this city feed</p>
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* Environmental Impact Card */}
-      {stats && (
-        <div className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 p-5 border-b border-green-600/20 shadow-xl animate-fade-in">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm shadow-lg">
-                <Leaf className="h-7 w-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-white font-bold text-lg">Environmental Impact</h3>
-                <p className="text-white/90 text-sm">Collective effort making a difference</p>
-              </div>
+          <div className="flex items-center gap-6 sm:gap-10">
+            <div className="text-center sm:text-left">
+              <div className="text-white text-xl font-semibold tabular-nums">{kpis.wasteTons}</div>
+              <div className="text-white/60 text-[11px]">Est. waste (tons)</div>
             </div>
-            <div className="flex items-center gap-8">
-              <div className="text-center">
-                <div className="text-white text-3xl font-bold">
-                  {Math.round((stats?.total_issues || 0) * 0.15)} tons
-                </div>
-                <div className="text-white/80 text-xs font-medium">Waste Reported</div>
-              </div>
-              <div className="h-14 w-px bg-white/30"></div>
-              <div className="text-center">
-                <div className="text-white text-3xl font-bold">
-                  {stats?.resolved_today || 0}
-                </div>
-                <div className="text-white/80 text-xs font-medium">Areas Cleaned</div>
-              </div>
-              <div className="h-14 w-px bg-white/30"></div>
-              <div className="text-center">
-                <div className="text-white text-3xl font-bold">
-                  {stats?.total_issues ? Math.min(Math.floor(stats.total_issues / 5), 999) : 0}
-                </div>
-                <div className="text-white/80 text-xs font-medium">Citizens Engaged</div>
-              </div>
+            <div className="h-8 w-px bg-white/15" />
+            <div className="text-center sm:text-left">
+              <div className="text-white text-xl font-semibold tabular-nums">{kpis.resolved}</div>
+              <div className="text-white/60 text-[11px]">Resolved reports</div>
+            </div>
+            <div className="h-8 w-px bg-white/15" />
+            <div className="text-center sm:text-left">
+              <div className="text-white text-xl font-semibold tabular-nums">{kpis.total}</div>
+              <div className="text-white/60 text-[11px]">Total reports</div>
             </div>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* Enhanced Stats Bar with animations */}
-      <div className="h-24 bg-white/60 backdrop-blur-sm border-b border-gray-200/50 p-4 flex-shrink-0 shadow-sm">
-        <div className="grid grid-cols-4 gap-4 h-full">
-          <div className="animate-fade-in-up" style={{ animationDelay: '0ms' }}>
-            <StatCard 
-              title="Active Reports" 
-              value={stats?.new_issues || 0} 
-              icon={<AlertTriangle size={18} className="text-white" />} 
-              color="text-blue-600" 
-              bgColor="bg-gradient-to-br from-blue-500 to-blue-600" 
-              trend="New reports"
-              delay={0}
-            />
-          </div>
-          <div className="animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-            <StatCard 
-              title="Cleanups Today" 
-              value={stats?.resolved_today || 0} 
-              icon={<CheckCircle size={18} className="text-white" />} 
-              color="text-green-600" 
-              bgColor="bg-gradient-to-br from-green-500 to-green-600"
-              trend="Completed"
-              delay={100}
-            />
-          </div>
-          <div className="animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-            <StatCard 
-              title="Areas Monitored" 
-              value={stats?.total_pending || 0} 
-              icon={<Users size={18} className="text-white" />} 
-              color="text-purple-600" 
-              bgColor="bg-gradient-to-br from-purple-500 to-purple-600"
-              trend="Under review"
-              delay={200}
-            />
-          </div>
-          <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-            <StatCard 
-              title="Cleanup In Progress" 
-              value={stats?.in_progress || 0} 
-              icon={<Clock size={18} className="text-white" />} 
-              color="text-amber-600" 
-              bgColor="bg-gradient-to-br from-amber-500 to-amber-600"
-              trend="Active"
-              delay={300}
-            />
-          </div>
+      {/* Stats from list (matches filters) */}
+      <div className="bg-white border-b border-neutral-200 p-4 flex-shrink-0">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <StatCard 
+            title="Reported" 
+            value={kpis.reported} 
+            icon={<AlertTriangle size={18} className="text-sky-600" />} 
+            color="text-sky-700" 
+            bgColor="bg-sky-50" 
+            trend="Awaiting action"
+          />
+          <StatCard 
+            title="In progress" 
+            value={kpis.inProgress} 
+            icon={<Clock size={18} className="text-amber-600" />} 
+            color="text-amber-700" 
+            bgColor="bg-amber-50"
+            trend="Cleanup underway"
+          />
+          <StatCard 
+            title="Resolved" 
+            value={kpis.resolved} 
+            icon={<CheckCircle size={18} className="text-emerald-600" />} 
+            color="text-emerald-700" 
+            bgColor="bg-emerald-50"
+            trend="Cleanup complete"
+          />
+          <StatCard 
+            title="Open total" 
+            value={kpis.open} 
+            icon={<Users size={18} className="text-primary" />} 
+            color="text-primary" 
+            bgColor="bg-primary/10"
+            trend="Reported + in progress"
+          />
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-[420px]">
         
-        {/* Left - Enhanced Map Section (Hero Element) */}
-        <div className="w-1/2 lg:w-2/5 p-4">
+        {/* Map */}
+        <div className="w-full lg:w-2/5 p-4 min-h-[280px]">
           <div 
-            className={`h-full bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden transition-all duration-500 ${
-              mapLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+            className={`h-full min-h-[260px] bg-white rounded-xl border border-neutral-200 shadow-soft overflow-hidden transition-opacity duration-300 ${
+              mapLoaded ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            {/* Enhanced Map Header */}
-            <div className="h-12 bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 flex items-center px-4 shadow-md">
-              <div className="flex items-center gap-3 flex-1">
-                <div className="p-1.5 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <MapPin className="text-white w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-white text-sm font-semibold">Environmental Hotspots in Your City</span>
-                  <p className="text-white/80 text-xs">Real-time issue tracking</p>
+            <div className="h-11 bg-primary flex items-center px-4">
+              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                <MapPin className="text-white/90 w-4 h-4 shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-white text-sm font-medium">Hotspots</span>
+                  <p className="text-white/60 text-[11px] truncate">Map of current reports</p>
                 </div>
               </div>
-              {filteredIssues.filter(i => i.hasOffset).length > 0 && (
-                <span className="text-white/90 text-xs bg-white/10 px-2 py-1 rounded-full backdrop-blur-sm">
-                  {filteredIssues.filter(i => i.hasOffset).length} clustered
-                </span>
-              )}
+              <span className="text-white/80 text-[11px] bg-white/10 px-2 py-0.5 rounded-full tabular-nums">
+                {filteredIssues.length} pins
+              </span>
             </div>
-            <div className="h-[calc(100%-3rem)] relative">
+            <div className="h-[calc(100%-2.75rem)] relative">
               <MapView issues={filteredIssues} />
             </div>
           </div>
         </div>
 
         {/* Right - Content */}
-        <div className="w-1/2 lg:w-3/5 p-4 pl-0 flex">
+        <div className="w-full lg:w-3/5 p-4 lg:pl-0 flex min-h-0">
           
-          {/* Enhanced Filters Sidebar */}
-          <div className="w-44 lg:w-52 bg-white/80 backdrop-blur-sm rounded-l-2xl border border-r-0 border-gray-200 shadow-lg p-4 overflow-y-auto">
-            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-200">
-              <div className="p-1.5 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg">
-                <Filter size={14} className="text-white" />
-              </div>
-              <span className="text-sm font-bold text-gray-700">Filters</span>
+          <div className="w-40 lg:w-48 bg-white rounded-l-xl border border-r-0 border-neutral-200 p-3 overflow-y-auto shrink-0">
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-neutral-100">
+              <Filter size={14} className="text-primary" />
+              <span className="text-xs font-semibold text-neutral-700 uppercase tracking-wide">Filters</span>
             </div>
             
-            {/* Status Filters */}
             <FilterSection 
               title="Status" 
-              icon={<AlertTriangle size={14} className="text-blue-500" />}
+              icon={<AlertTriangle size={12} className="text-sky-600" />}
               defaultOpen={true}
             >
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {statusOptions.map((statusOption) => (
                   <FilterButton
                     key={statusOption.value}
@@ -569,12 +527,11 @@ export default function HomePage() {
               </div>
             </FilterSection>
 
-            {/* Category Filters */}
             <FilterSection 
               title="Categories" 
-              icon={<LayoutDashboard size={14} className="text-purple-500" />}
+              icon={<LayoutDashboard size={12} className="text-primary" />}
             >
-              <div className="space-y-2 max-h-64 overflow-y-auto">
+              <div className="space-y-1.5 max-h-48 overflow-y-auto">
                 {categoryOptions.map((category) => (
                   <FilterButton
                     key={category}
@@ -582,22 +539,21 @@ export default function HomePage() {
                     onClick={() => setFilters({ ...filters, category })}
                     count={getCategoryCount(category)}
                   >
-                    {category}
+                    {category === 'All Categories' ? 'All categories' : category}
                   </FilterButton>
                 ))}
               </div>
             </FilterSection>
 
-            {/* Sort Options */}
-            <div className="pt-3 mt-3 border-t border-gray-200">
-              <div className="flex items-center gap-2 mb-2">
-                <ArrowUpDown size={14} className="text-gray-500" />
-                <span className="text-xs font-semibold text-gray-600">Sort By</span>
+            <div className="pt-2 mt-2 border-t border-neutral-100">
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <ArrowUpDown size={12} className="text-neutral-500" />
+                <span className="text-[11px] font-semibold text-neutral-500 uppercase">Sort</span>
               </div>
               <select
                 value={filters.sortBy}
                 onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
-                className="w-full text-xs border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="w-full text-xs border border-neutral-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary/40 bg-white"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -608,85 +564,40 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Main Content */}
-          <div className="flex-1 bg-white/80 backdrop-blur-sm rounded-r-2xl border border-gray-200 shadow-lg p-5 overflow-y-auto">
-            {/* Enhanced Results Header */}
-            <div className="mb-5 p-4 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl border border-blue-100 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg">
-                    <Calendar size={16} className="text-white" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-blue-900">
-                      Recent Environmental Reports
-                    </span>
-                    <p className="text-xs text-blue-700 mt-0.5">
-                      Showing {startItem}-{endItem} of {filteredIssues.length} reports
-                    </p>
-                  </div>
-                </div>
-                <div className="text-xs text-blue-600 flex items-center gap-2 px-3 py-1.5 bg-white/60 rounded-full backdrop-blur-sm">
-                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                  <span className="font-semibold">Live</span>
-                </div>
+          <div className="flex-1 bg-white rounded-r-xl border border-neutral-200 p-4 overflow-y-auto min-w-0">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-800">Recent reports</h2>
+                <p className="text-xs text-neutral-500">
+                  {startItem}–{endItem} of {filteredIssues.length}
+                </p>
               </div>
+              <span className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full font-medium">
+                Live feed
+              </span>
             </div>
 
-            {/* Issue List */}
-            <div className="space-y-3">
-              <IssueList issues={paginatedIssues} />
-            </div>
+            <IssueList issues={paginatedIssues} />
 
-            {/* Enhanced Pagination */}
             {totalPages > 1 && (
-              <div className="mt-6 flex items-center justify-between pt-4 border-t border-gray-200">
-                <div className="text-sm text-gray-600 font-medium">
+              <div className="mt-5 flex items-center justify-between pt-3 border-t border-neutral-100">
+                <div className="text-xs text-neutral-500">
                   Page {currentPage} of {totalPages}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
-                    className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:shadow-md"
+                    className="px-3 py-1.5 text-xs font-medium border border-neutral-200 rounded-md hover:bg-neutral-50 disabled:opacity-40"
                   >
                     Previous
                   </button>
-                  
-                  {/* Page numbers */}
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
-                      let pageNum;
-                      if (totalPages <= 3) {
-                        pageNum = i + 1;
-                      } else if (currentPage <= 2) {
-                        pageNum = i + 1;
-                      } else if (currentPage >= totalPages - 1) {
-                        pageNum = totalPages - 2 + i;
-                      } else {
-                        pageNum = currentPage - 1 + i;
-                      }
-                      
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => setCurrentPage(pageNum)}
-                          className={`px-4 py-2 text-sm font-semibold border rounded-lg transition-all duration-200 ${
-                            currentPage === pageNum
-                              ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white border-blue-600 shadow-md scale-105'
-                              : 'border-gray-300 hover:bg-gray-50 hover:shadow-sm'
-                          }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  
                   <button
+                    type="button"
                     onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
-                    className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:shadow-md"
+                    className="px-3 py-1.5 text-xs font-medium border border-neutral-200 rounded-md hover:bg-neutral-50 disabled:opacity-40"
                   >
                     Next
                   </button>
@@ -697,7 +608,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Quick Report Form */}
       <QuickReportForm open={quickReportOpen} onOpenChange={setQuickReportOpen} />
     </div>
   );

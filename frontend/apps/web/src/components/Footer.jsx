@@ -13,7 +13,7 @@ const Footer = () => {
           {/* Company Info */}
           <div className="md:col-span-2 lg:col-span-2">
             <Link to="/" className="text-3xl font-display font-bold text-accent-light mb-4 block">
-              NagarSevak
+              SwachhCity
             </Link>
             <p className="text-neutral-light text-sm max-w-md">
               Empowering communities to report and resolve civic issues efficiently with transparency and accountability.
@@ -92,7 +92,7 @@ const Footer = () => {
         {/* Copyright */}
         <hr className="my-8 border-neutral-dark" />
         <div className="text-center text-sm text-neutral-light">
-          © {new Date().getFullYear()} NagarSevak. All rights reserved.
+          © {new Date().getFullYear()} SwachhCity. All rights reserved.
         </div>
       </div>
     </footer>

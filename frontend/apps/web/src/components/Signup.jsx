@@ -99,7 +99,7 @@ function Signup() {
     }
     
     // Check if hCaptcha is verified
-    if (!hcaptchaToken) {
+    if (siteKey && !hcaptchaToken) {
       setServerError('Please complete the hCaptcha verification');
       return;
     }

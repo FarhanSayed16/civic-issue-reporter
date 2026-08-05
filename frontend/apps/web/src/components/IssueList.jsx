@@ -1,9 +1,10 @@
-// File: E:/civic-reporter/apps/web/src/features/issue-list/IssueList.jsx
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { setSelectedIssue } from '@/store/slices/uiSlice';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Clock, User } from 'lucide-react';
+import { StatusBadge } from '@/components/StatusBadge';
+import { cleanIssueText, formatCategory } from '@/utils/textHelpers';
 
 export function IssueList({ issues }) {
   const dispatch = useDispatch();
@@ -11,32 +12,15 @@ export function IssueList({ issues }) {
 
   if (!issues || issues.length === 0) {
     return (
-      <div className="text-center py-12">
-        <div className="text-gray-400 mb-2">
-          <MapPin size={48} className="mx-auto opacity-50" />
-        </div>
-        <p className="text-gray-500 font-medium">No environmental reports found</p>
-        <p className="text-sm text-gray-400 mt-1">Be the first to report an issue in your area</p>
+      <div className="text-center py-12 px-4">
+        <MapPin size={40} className="mx-auto text-neutral-300 mb-3" />
+        <p className="text-neutral-700 font-medium">No reports match these filters</p>
+        <p className="text-sm text-neutral-500 mt-1">
+          Try clearing filters or file a new environmental report.
+        </p>
       </div>
     );
   }
-
-  const getStatusBadge = (status) => {
-    const statusConfig = {
-      'new': { label: 'Reported', bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-200' },
-      'in_progress': { label: 'Cleanup In Progress', bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200' },
-      'resolved': { label: 'Cleaned Up', bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-200' },
-      'spam': { label: 'Spam', bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200' },
-    };
-    
-    const config = statusConfig[status] || { label: status, bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-200' };
-    
-    return (
-      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${config.bg} ${config.text} ${config.border}`}>
-        {config.label}
-      </span>
-    );
-  };
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -54,64 +38,56 @@ export function IssueList({ issues }) {
   };
 
   return (
-    <div className="space-y-3">
-      {issues.map((issue, index) => (
-        <div
+    <div className="space-y-4">
+      {issues.map((issue) => (
+        <button
+          type="button"
           key={issue.id}
           onClick={() => {
             dispatch(setSelectedIssue(issue.id));
             navigate(`/issueDetailsPanel/${issue.id}`);
           }}
-          className="group p-4 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-lg cursor-pointer transition-all duration-200 animate-fade-in-up"
-          style={{ animationDelay: `${index * 50}ms` }}
+          className="w-full text-left group relative bg-white p-5 rounded-2xl border border-neutral-100 hover:border-primary/20 shadow-sm hover:shadow-medium transition-all duration-300 overflow-hidden"
         >
-          <div className="flex items-start justify-between gap-3">
+          {/* Subtle gradient hover effect */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          
+          <div className="relative flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              {/* Category & Status Row */}
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  {issue.category}
+              <div className="flex items-center flex-wrap gap-2.5 mb-2.5">
+                <StatusBadge status={issue.status} className="px-3 py-1 bg-neutral-50 shadow-sm border border-neutral-100" />
+                <span className="text-xs font-semibold text-primary/80 uppercase tracking-wider bg-primary/5 px-2.5 py-1 rounded-md">
+                  {formatCategory(issue.category)}
                 </span>
-                <span className="text-gray-300">•</span>
-                {getStatusBadge(issue.status)}
               </div>
-              
-              {/* Description */}
-              <p className="font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
-                {issue.description}
-              </p>
-              
-              {/* Meta Information */}
-              <div className="flex items-center gap-4 text-xs text-gray-500">
-                <div className="flex items-center gap-1">
-                  <User size={12} />
-                  <span>{issue.reporter_name || 'Anonymous'}</span>
-                </div>
-                {issue.assigned_admin_name && (
-                  <>
-                    <span className="text-gray-300">•</span>
-                    <div className="flex items-center gap-1">
-                      <span className="font-medium">Admin:</span>
-                      <span>{issue.assigned_admin_name}</span>
-                    </div>
-                  </>
+
+              <h3 className="font-semibold text-neutral-800 text-[15px] leading-relaxed line-clamp-2 group-hover:text-primary transition-colors">
+                {cleanIssueText(issue.description)}
+              </h3>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-neutral-500 mt-4">
+                <span className="flex items-center gap-1.5 bg-neutral-50 px-2 py-1 rounded-md border border-neutral-100">
+                  <User size={13} className="text-neutral-400" />
+                  {issue.reporter_name || 'Anonymous'}
+                </span>
+                {issue.assigned_department && (
+                  <span className="flex items-center gap-1.5 bg-neutral-50 px-2 py-1 rounded-md border border-neutral-100 truncate max-w-[160px]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                    {issue.assigned_department}
+                  </span>
                 )}
-                <span className="text-gray-300">•</span>
-                <div className="flex items-center gap-1">
-                  <Clock size={12} />
-                  <span>{formatDate(issue.created_at)}</span>
-                </div>
+                <span className="flex items-center gap-1.5 text-neutral-400 ml-auto">
+                  <Clock size={13} />
+                  {formatDate(issue.created_at)}
+                </span>
               </div>
             </div>
             
-            {/* Arrow indicator */}
-            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
+            <div className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-50 text-neutral-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors mt-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </div>
           </div>
-        </div>
+        </button>
       ))}
     </div>
   );

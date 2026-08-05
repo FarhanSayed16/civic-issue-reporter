@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, MessageCircle, CheckCircle2, Hourglass, Ban, RefreshCw, Bell, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
+import { StatusBadge } from '@/components/StatusBadge';
+import { cleanIssueText, formatCategory } from '@/utils/textHelpers';
 
 // Chat Modal Component
 function ChatModal({ issue, onClose, onSendMessage, newMessage, setNewMessage }) {
@@ -344,34 +346,23 @@ export default function UserDashboardPage() {
   };
 
   const statusBadge = (status) => {
-    const statusMap = {
-      new: 'bg-blue-500 text-white',
-      in_progress: 'bg-yellow-500 text-white',
-      resolved: 'bg-green-500 text-white',
-      spam: 'bg-red-500 text-white',
-      default: 'bg-gray-400 text-white',
-    };
-    const className = statusMap[status] || statusMap.default;
-    const statusLabelMap = {
-      'new': 'Reported',
-      'in_progress': 'Cleanup In Progress',
-      'resolved': 'Cleaned Up',
-      'spam': 'Spam'
-    };
-    const formattedStatus = statusLabelMap[status] || (status || '').replace('_', ' ').replace(/^./, c => c.toUpperCase());
-    return <Badge className={`px-2 py-1 rounded-full text-xs font-medium ${className}`}>{formattedStatus}</Badge>;
+    return <StatusBadge status={status} />;
   };
 
   const priorityBadge = (priority) => {
+    const p = (priority || 'medium').toLowerCase();
     const priorityMap = {
-      high: 'bg-red-500 text-white',
-      medium: 'bg-yellow-500 text-white',
-      low: 'bg-green-500 text-white',
-      default: 'bg-gray-400 text-white',
+      high: 'bg-rose-50 text-rose-800 border border-rose-200',
+      medium: 'bg-amber-50 text-amber-800 border border-amber-200',
+      low: 'bg-sky-50 text-sky-800 border border-sky-200',
+      default: 'bg-neutral-100 text-neutral-700 border border-neutral-200',
     };
-    const className = priorityMap[priority] || priorityMap.default;
-    const formattedPriority = (priority || 'medium').toUpperCase();
-    return <Badge className={`px-2 py-1 rounded-full text-xs font-medium ${className}`}>{formattedPriority}</Badge>;
+    const className = priorityMap[p] || priorityMap.default;
+    return (
+      <Badge className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}>
+        {(priority || 'medium').toUpperCase()}
+      </Badge>
+    );
   };
 
   const unreadNotifications = notifications?.filter(n => !n.read).length || 0;
@@ -395,23 +386,33 @@ export default function UserDashboardPage() {
   };
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          <h1 className="text-3xl font-bold text-slate-800">My Assigned Issues</h1>
-          {/* WebSocket Connection Status */}
-          <div className={`px-2 py-1 rounded-full text-xs font-medium cursor-pointer ${
-            wsConnected ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-          }`} onClick={() => window.location.reload()}>
-            {wsConnected ? '🟢 Live' : '🔴 Offline - Click to reconnect'}
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-semibold text-primary">Assigned reports</h1>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                wsConnected
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                  : 'bg-rose-50 text-rose-700 border-rose-100'
+              }`}
+              onClick={() => !wsConnected && window.location.reload()}
+              role="status"
+            >
+              {wsConnected ? 'Live' : 'Offline'}
+            </span>
           </div>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Reports assigned to you or your department
+          </p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <Button onClick={() => setShowNotificationModal(true)} variant="outline" size="sm" className="relative">
             <Bell className="h-4 w-4 mr-2" />
             Notifications
             {unreadNotifications > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+              <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">
                 {unreadNotifications}
               </span>
             )}
@@ -422,29 +423,27 @@ export default function UserDashboardPage() {
         </div>
       </div>
 
-
-      {/* Issues List */}
-      <Card className="shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-xl text-slate-800">My Assigned Environmental Reports</CardTitle>
+      <Card className="shadow-soft border-neutral-200">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-semibold text-neutral-800">Queue</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
             <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}>
-              <SelectTrigger className="bg-white"><SelectValue placeholder="Filter by Status" /></SelectTrigger>
+              <SelectTrigger className="bg-white"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="new">New</SelectItem>
-                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="new">Reported</SelectItem>
+                <SelectItem value="in_progress">In progress</SelectItem>
                 <SelectItem value="resolved">Resolved</SelectItem>
                 <SelectItem value="spam">Spam</SelectItem>
               </SelectContent>
             </Select>
 
             <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value === 'all' ? '' : value)}>
-              <SelectTrigger className="bg-white"><SelectValue placeholder="Filter by Category" /></SelectTrigger>
+              <SelectTrigger className="bg-white"><SelectValue placeholder="Category" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
+                <SelectItem value="all">All categories</SelectItem>
                 <SelectItem value="Open Garbage Dump">Open Garbage Dump</SelectItem>
                 <SelectItem value="Plastic Pollution">Plastic Pollution</SelectItem>
                 <SelectItem value="Open Burning">Open Burning</SelectItem>
@@ -462,109 +461,106 @@ export default function UserDashboardPage() {
             </Select>
 
             <Select value={priorityFilter} onValueChange={(value) => setPriorityFilter(value === 'all' ? '' : value)}>
-              <SelectTrigger className="bg-white"><SelectValue placeholder="Filter by Priority" /></SelectTrigger>
+              <SelectTrigger className="bg-white"><SelectValue placeholder="Priority" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Priorities</SelectItem>
-                <SelectItem value="high">High Priority</SelectItem>
-                <SelectItem value="medium">Medium Priority</SelectItem>
-                <SelectItem value="low">Low Priority</SelectItem>
+                <SelectItem value="all">All priorities</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="low">Low</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {isLoading ? (
             <div className="flex justify-center items-center h-40">
-              <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : !issues || issues.length === 0 ? (
-            <div className="text-center text-slate-500 py-10">
-              <CheckCircle2 className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-lg font-medium text-gray-700 mb-2">No environmental reports assigned to you</p>
-              <p className="text-sm text-gray-500">All clear! No reports need your attention at the moment.</p>
+            <div className="text-center text-neutral-500 py-10">
+              <CheckCircle2 className="h-14 w-14 text-neutral-300 mx-auto mb-3" />
+              <p className="text-base font-medium text-neutral-700 mb-1">No reports in this queue</p>
+              <p className="text-sm text-neutral-500">Nothing needs attention with the current filters.</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {issues.map((issue) => (
-                <Card key={issue.id} className="p-4">
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-semibold">Environmental Report #{issue.id}</h3>
+                <div
+                  key={issue.id}
+                  className="rounded-2xl border border-neutral-100 bg-white p-5 shadow-sm hover:shadow-medium hover:border-primary/20 transition-all duration-300 relative group overflow-hidden"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-primary/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                  <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="flex-1 space-y-3 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-[15px] font-bold text-neutral-900 tracking-tight">Report #{issue.id}</h3>
                         {statusBadge(issue.status)}
                         {priorityBadge(issue.priority)}
                       </div>
-                      <p className="text-sm text-slate-600">{issue.description}</p>
-                      <div className="flex items-center gap-4 text-xs text-slate-500">
-                        <span>Category: {issue.category}</span>
-                        <span>Department: {issue.assigned_department}</span>
-                        <span>Reporter: {issue.reporter_name || 'Anonymous'}</span>
-                        <span>Upvotes: {issue.upvote_count}</span>
-                        <span>Reported: {new Date(issue.created_at).toLocaleDateString()}</span>
+                      <p className="text-sm font-medium text-neutral-700 leading-relaxed max-w-3xl">
+                        {cleanIssueText(issue.description)}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-neutral-500 pt-1">
+                        <span className="bg-primary/5 text-primary/80 px-2 py-1 rounded-md">{formatCategory(issue.category)}</span>
+                        {issue.assigned_department && (
+                          <span className="flex items-center gap-1.5 bg-neutral-50 px-2 py-1 rounded-md border border-neutral-100">
+                            <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                            {issue.assigned_department}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-1.5 bg-neutral-50 px-2 py-1 rounded-md border border-neutral-100">Reporter: {issue.reporter_name || 'Anonymous'}</span>
+                        <span className="flex items-center gap-1.5 bg-neutral-50 px-2 py-1 rounded-md border border-neutral-100">{new Date(issue.created_at).toLocaleDateString()}</span>
                       </div>
                       {issue.address_line1 && (
-                        <div className="text-xs text-slate-500">
-                          <span className="font-medium">Address:</span> {issue.address_line1}
-                          {issue.address_line2 && `, ${issue.address_line2}`}
-                          {issue.street && `, ${issue.street}`}
-                          {issue.landmark && ` (${issue.landmark})`}
-                          {issue.pincode && ` - ${issue.pincode}`}
-                        </div>
-                      )}
-                      {issue.media_urls && issue.media_urls.length > 0 && (
-                        <div className="text-xs text-slate-500">
-                          <span className="font-medium">Media:</span> {issue.media_urls.length} file(s) attached
-                        </div>
+                        <p className="text-xs text-neutral-500">
+                          {[issue.address_line1, issue.address_line2, issue.street, issue.landmark, issue.pincode]
+                            .filter(Boolean)
+                            .join(', ')}
+                        </p>
                       )}
                     </div>
-                    <div className="flex flex-col gap-2 ml-4">
+                    <div className="flex flex-wrap gap-2 lg:justify-end lg:max-w-[280px] shrink-0">
                       {issue.status === 'new' && (
                         <Button size="sm" variant="outline" onClick={() => handleStatusUpdate(issue.id, 'in_progress')}>
-                          <Hourglass className="h-4 w-4 mr-2" /> Start Work
+                          <Hourglass className="h-4 w-4 mr-1.5" /> Start work
                         </Button>
                       )}
                       {issue.status === 'in_progress' && (
-                        <Button size="sm" className="bg-green-500 hover:bg-green-600 text-white" onClick={() => handleResolveClick(issue)}>
-                          <CheckCircle2 className="h-4 w-4 mr-2" /> Mark as Cleaned Up
-                        </Button>
-                      )}
-                      {issue.status !== 'spam' && (
-                        <Button size="sm" variant="destructive" onClick={() => handleStatusUpdate(issue.id, 'spam')}>
-                          <Ban className="h-4 w-4 mr-2" /> Mark Spam
+                        <Button size="sm" className="bg-accent hover:bg-accent-dark text-white" onClick={() => handleResolveClick(issue)}>
+                          <CheckCircle2 className="h-4 w-4 mr-1.5" /> Mark resolved
                         </Button>
                       )}
                       {issue.status === 'resolved' && (
                         <Button size="sm" variant="outline" onClick={() => handleStatusUpdate(issue.id, 'in_progress')}>
-                          <RefreshCw className="h-4 w-4 mr-2" /> Reopen
+                          <RefreshCw className="h-4 w-4 mr-1.5" /> Reopen
                         </Button>
                       )}
                       {issue.status === 'spam' && (
                         <Button size="sm" variant="outline" onClick={() => handleStatusUpdate(issue.id, 'new')}>
-                          <RefreshCw className="h-4 w-4 mr-2" /> Restore
+                          <RefreshCw className="h-4 w-4 mr-1.5" /> Restore
                         </Button>
                       )}
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
+                      {issue.status !== 'spam' && (
+                        <Button size="sm" variant="outline" className="text-rose-700 border-rose-200 hover:bg-rose-50" onClick={() => handleStatusUpdate(issue.id, 'spam')}>
+                          <Ban className="h-4 w-4 mr-1.5" /> Spam
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
                         onClick={() => {
                           setSelectedIssue(issue);
                           setIsChatModalOpen(true);
                         }}
-                        className="flex items-center gap-1"
                       >
-                        <MessageCircle className="h-3 w-3" />
+                        <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
                         Chat
                       </Button>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
-                        onClick={() => setSelectedIssueForDetails(issue)}
-                        className="flex items-center gap-1"
-                      >
-                        View Details
+                      <Button size="sm" variant="outline" onClick={() => setSelectedIssueForDetails(issue)}>
+                        Details
                       </Button>
                     </div>
                   </div>
-                </Card>
+                </div>
               ))}
             </div>
           )}
