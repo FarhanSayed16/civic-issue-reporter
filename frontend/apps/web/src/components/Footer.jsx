@@ -12,8 +12,9 @@ const Footer = () => {
 
           {/* Company Info */}
           <div className="md:col-span-2 lg:col-span-2">
-            <Link to="/" className="text-3xl font-display font-bold text-accent-light mb-4 block">
-              SwachhCity
+            <Link to="/" className="flex items-center gap-3 mb-4">
+              <img src="/logo.png" alt="SwachhCity Logo" className="h-9 w-auto object-contain" />
+              <span className="text-3xl font-display font-bold text-accent-light">SwachhCity</span>
             </Link>
             <p className="text-neutral-light text-sm max-w-md">
               Empowering communities to report and resolve civic issues efficiently with transparency and accountability.

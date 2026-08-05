@@ -70,10 +70,13 @@ const Login = () => {
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
           {/* Logo & tagline */}
           <div>
-            <h1 className="text-4xl font-display font-bold text-white tracking-tight">
-              SwachhCity
-            </h1>
-            <p className="text-white/60 text-sm mt-2 max-w-xs">
+            <div className="flex items-center gap-3 mb-2">
+              <img src="/logo.png" alt="SwachhCity Logo" className="h-10 w-auto object-contain" />
+              <h1 className="text-4xl font-display font-bold text-white tracking-tight">
+                SwachhCity
+              </h1>
+            </div>
+            <p className="text-white/60 text-sm max-w-xs">
               Civic Issue Management Platform
             </p>
           </div>

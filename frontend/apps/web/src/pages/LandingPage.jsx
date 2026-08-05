@@ -151,9 +151,7 @@ const TRUST_BADGES = [
 function BrandMark({ className = '' }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-accent/90 text-white shadow-soft">
-        <Leaf size={16} strokeWidth={2.25} />
-      </span>
+      <img src="/logo.png" alt="SwachhCity Logo" className="h-9 w-auto object-contain" />
       <span className="font-display text-lg sm:text-xl font-semibold tracking-tight">SwachhCity</span>
     </span>
   );

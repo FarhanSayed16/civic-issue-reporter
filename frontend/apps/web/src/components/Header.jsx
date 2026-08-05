@@ -109,8 +109,9 @@ const Header = () => {
 <header className="bg-primary text-white shadow-lg fixed top-0 left-0 right-0 z-[1000] h-14">
       <div className="w-full px-4 sm:px-6 py-3 flex justify-between items-center">
         {/* Logo */}
-        <Link to="/home" className="text-2xl font-display font-bold text-white tracking-tight">
-          SwachhCity
+        <Link to="/home" className="flex items-center gap-2.5">
+          <img src="/logo.png" alt="SwachhCity Logo" className="h-7 w-auto object-contain" />
+          <span className="text-2xl font-display font-bold text-white tracking-tight">SwachhCity</span>
         </Link>
 
         {/* SEARCH (desktop) */}
