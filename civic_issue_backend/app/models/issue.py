@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Float, DateTime, Text, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from app.core.db import Base
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 
 class Issue(Base):
@@ -28,8 +28,8 @@ class Issue(Base):
     internal_notes = Column(Text)
     upvote_count = Column(Integer, default=0)
     assigned_admin_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None), onupdate=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     
     # Relationships
     reporter = relationship("User", back_populates="issues", foreign_keys=[reporter_id])
@@ -59,7 +59,7 @@ class Notification(Base):
     type = Column(String(50), nullable=False)  # 'status_update', 'assignment', 'spam', 'resolved'
     message = Column(Text, nullable=False)
     read = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     
     # Relationships
     user = relationship("User")
@@ -73,7 +73,7 @@ class Message(Base):
     sender_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     message = Column(Text, nullable=False)
     is_admin_message = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     
     # Relationships
     issue = relationship("Issue", back_populates="messages")
@@ -85,7 +85,7 @@ class Upvote(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     issue_id = Column(Integer, ForeignKey("issues.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     
     # Relationships
     user = relationship("User", back_populates="upvotes")

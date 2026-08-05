@@ -22,7 +22,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from app.core.db import SessionLocal
 from app.models.user import User
 from app.models.issue import Issue
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 import random
 import json
 
@@ -324,7 +324,7 @@ def seed_demo_issues():
             
             # Random creation date (last 30 days)
             days_ago = random.randint(0, 30)
-            created_at = datetime.utcnow() - timedelta(days=days_ago)
+            created_at = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)
             
             # Random status based on weights
             status = random.choices(statuses, weights=status_weights)[0]

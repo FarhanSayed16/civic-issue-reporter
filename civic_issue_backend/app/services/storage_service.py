@@ -1,6 +1,6 @@
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 from typing import Optional
 
@@ -55,7 +55,7 @@ class StorageService:
 
     def generate_presigned_upload(self, filename: str):
         expiry = 300
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
 
         if self.provider in ("minio", "s3") and boto3 is not None and self.access_key and self.secret_key:
             try:

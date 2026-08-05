@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
 
   # UI
-  google_fonts: ^6.2.1
+  google_fonts: ^8.2.1
   flutter_svg: ^2.0.10+1
   percent_indicator: ^4.2.3
   timeago: ^3.6.1        # ✅ Added here
@@ -39,6 +39,7 @@ dependencies:
   # Encryption
   pointycastle: ^3.7.3
 
+  latlong2: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -48,3 +49,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icons/   # ✅ Assets folder
+

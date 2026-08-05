@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from app.models.issue import Issue, Message, Notification
@@ -42,7 +42,7 @@ class MessageService:
                 "issue_id": issue_id,
                 "message": message_text,
                 "sender": "admin",
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
             })
         else:
             # User sent message, notify assigned admin
@@ -59,7 +59,7 @@ class MessageService:
                     "issue_id": issue_id,
                     "message": message_text,
                     "sender": "user",
-                    "timestamp": datetime.utcnow().isoformat()
+                    "timestamp": datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
                 })
         
         return {"success": True, "message_id": message.id}

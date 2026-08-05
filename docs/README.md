@@ -50,6 +50,7 @@ Project status, progress tracking, and milestone documentation.
 
 ### 📋 [planning/](./planning/)
 Transformation planning, roadmaps, and phase completion documentation.
+- **[LANDING_PAGE_PLAN.md](./planning/LANDING_PAGE_PLAN.md)** - Full public landing page plan (structure, copy, routes, download placeholders)
 - **[FREE_TIER_DEPLOYMENT_PLAN.md](./planning/FREE_TIER_DEPLOYMENT_PLAN.md)** - Full free-tier deploy readiness plan (Vercel + Render + Supabase + storage), checklists, and batches
 - **MASTER_ROADMAP_PHASE2_PLUS.md** - Complete transformation roadmap
 - **PHASE*_COMPLETE.md** - Phase completion documentation

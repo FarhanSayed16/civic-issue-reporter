@@ -7,6 +7,10 @@ import os
 import subprocess
 
 def main():
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except AttributeError:
+        pass
     print("🚀 Starting Civic Issue Management System...")
     
     # Check if we're in the right directory

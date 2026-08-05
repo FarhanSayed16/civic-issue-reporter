@@ -28,9 +28,9 @@ app.add_middleware(
 async def startup_event():
     try:
         create_tables()
-        print(f"✅ Database ready (schema={settings.DB_SCHEMA}, postgres={settings.is_postgres})")
+        print(f"[ok] Database ready (schema={settings.DB_SCHEMA}, postgres={settings.is_postgres})")
     except Exception as e:
-        print(f"❌ Error creating database tables: {e}")
+        print(f"[error] Error creating database tables: {e}")
 
 
 # Mount static files for frontend / local uploads fallback

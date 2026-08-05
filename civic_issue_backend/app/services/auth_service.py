@@ -1,5 +1,5 @@
 from passlib.context import CryptContext
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from jose import jwt
 from sqlalchemy.orm import Session
 from app.core.config import settings
@@ -78,12 +78,12 @@ class AuthService:
         try:
             if pwd_ctx.verify(password_str, user.password_hash):
                 access_token = jwt.encode(
-                    {"sub": str(user.id), "exp": datetime.utcnow() + timedelta(minutes=60)}, 
+                    {"sub": str(user.id), "exp": datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=60)}, 
                     settings.SECRET_KEY, 
                     algorithm=settings.ALGORITHM
                 )
                 refresh_token = jwt.encode(
-                    {"sub": str(user.id), "exp": datetime.utcnow() + timedelta(days=7)}, 
+                    {"sub": str(user.id), "exp": datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=7)}, 
                     settings.SECRET_KEY, 
                     algorithm=settings.ALGORITHM
                 )
@@ -125,7 +125,7 @@ class AuthService:
         if user_update.profile_picture_url is not None:
             user.profile_picture_url = user_update.profile_picture_url
         
-        user.updated_at = datetime.utcnow()
+        user.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
         self.db.commit()
         self.db.refresh(user)
         

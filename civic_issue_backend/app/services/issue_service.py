@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, asc, func
@@ -325,7 +325,7 @@ class IssueService:
             # Remove upvote
             self.db.delete(existing_upvote)
             issue.upvote_count = max(0, issue.upvote_count - 1)
-            issue.updated_at = datetime.utcnow()
+            issue.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
             self.db.commit()
             
             return {
@@ -339,7 +339,7 @@ class IssueService:
             upvote = Upvote(issue_id=issue_id, user_id=user_id)
             self.db.add(upvote)
             issue.upvote_count += 1
-            issue.updated_at = datetime.utcnow()
+            issue.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
             self.db.commit()
             
             return {
@@ -357,7 +357,7 @@ class IssueService:
             return {"success": False, "message": "Issue not found"}
         
         issue.status = status
-        issue.updated_at = datetime.utcnow()
+        issue.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
         self.db.commit()
         
         return {"success": True, "updated_at": issue.updated_at.isoformat()}
@@ -370,7 +370,7 @@ class IssueService:
         
         old_status = issue.status
         issue.status = status
-        issue.updated_at = datetime.utcnow()
+        issue.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
         
         # Update trust score based on status change
         reporter = self.db.query(User).filter(User.id == issue.reporter_id).first()
@@ -669,7 +669,7 @@ class IssueService:
             return None  # No images to check for duplicates
         
         # Get all recent issues (last 30 days) with media files
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=30)
         
         recent_issues = self.db.query(Issue).filter(
             Issue.created_at >= thirty_days_ago,
