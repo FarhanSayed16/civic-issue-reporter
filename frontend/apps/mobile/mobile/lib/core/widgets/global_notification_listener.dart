@@ -47,7 +47,7 @@ class _GlobalNotificationListenerState extends State<GlobalNotificationListener>
           issueId: issueId,
           onTap: () {
             // TODO: Navigate to the specific issue chat
-            print('Navigate to issue $issueId chat');
+            // print('Navigate to issue $issueId chat');
           },
         );
       }
@@ -66,3 +66,4 @@ class _GlobalNotificationListenerState extends State<GlobalNotificationListener>
     return widget.child;
   }
 }
+

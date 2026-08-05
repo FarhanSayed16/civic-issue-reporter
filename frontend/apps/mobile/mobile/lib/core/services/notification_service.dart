@@ -51,8 +51,8 @@ class NotificationService {
         '/notifications/$notificationId/read',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-    } on DioException catch (e) {
-      print('Failed to mark notification as read: ${e.message}');
+    } on DioException {
+      // print('Failed to mark notification as read: ${e.message}');
     }
   }
 
@@ -68,8 +68,8 @@ class NotificationService {
         '/notifications/read-all',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-    } on DioException catch (e) {
-      print('Failed to mark all notifications as read: ${e.message}');
+    } on DioException {
+      // print('Failed to mark all notifications as read: ${e.message}');
     }
   }
 
@@ -160,7 +160,7 @@ class _MessageNotificationPopup extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 5),
               ),
@@ -175,7 +175,7 @@ class _MessageNotificationPopup extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -279,3 +279,7 @@ class _MessageNotificationPopup extends StatelessWidget {
     );
   }
 }
+
+
+
+

@@ -16,12 +16,12 @@ class AppTheme {
       primary: AppColors.primary,
       secondary: AppColors.secondary,
       error: AppColors.error,
-      background: AppColors.background,
+      surface: AppColors.background,
     ),
 
     // Define the default App Bar theme
     appBarTheme: const AppBarTheme(
-      color: AppColors.primary,
+      backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       elevation: 0,
       titleTextStyle: TextStyle(

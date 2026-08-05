@@ -121,7 +121,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                           _selectedFilter = filter;
                         });
                       },
-                      selectedColor: Theme.of(context).primaryColor.withOpacity(0.2),
+                      selectedColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
                       checkmarkColor: Theme.of(context).primaryColor,
                       labelStyle: TextStyle(
                         color: isSelected ? Theme.of(context).primaryColor : Colors.grey[700],
@@ -194,3 +194,4 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     );
   }
 }
+

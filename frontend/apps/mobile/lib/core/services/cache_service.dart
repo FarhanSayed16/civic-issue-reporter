@@ -24,7 +24,7 @@ class CacheService {
       await prefs.setString(expirationKey, expirationTime.toIso8601String());
     } catch (e) {
       // Silently fail - caching is optional
-      print('Cache save error: $e');
+      // print('Cache save error: $e');
     }
   }
 
@@ -54,7 +54,7 @@ class CacheService {
       return cacheData['data'];
     } catch (e) {
       // Silently fail - return null if cache read fails
-      print('Cache read error: $e');
+      // print('Cache read error: $e');
       return null;
     }
   }
@@ -68,7 +68,7 @@ class CacheService {
       await prefs.remove(cacheKey);
       await prefs.remove(expirationKey);
     } catch (e) {
-      print('Cache clear error: $e');
+      // print('Cache clear error: $e');
     }
   }
 
@@ -83,7 +83,7 @@ class CacheService {
         }
       }
     } catch (e) {
-      print('Cache clear all error: $e');
+      // print('Cache clear all error: $e');
     }
   }
 
@@ -91,7 +91,7 @@ class CacheService {
   static Future<bool> isCacheValid(String key) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final expirationKey = '${_cachePrefix}${key}_expires';
+      final expirationKey = '$_cachePrefix${key}_expires';
       final expirationTimeStr = prefs.getString(expirationKey);
       
       if (expirationTimeStr == null) {
@@ -105,4 +105,5 @@ class CacheService {
     }
   }
 }
+
 

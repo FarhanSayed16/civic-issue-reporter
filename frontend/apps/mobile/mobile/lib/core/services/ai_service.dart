@@ -143,7 +143,7 @@ class AIService {
 
       return null;
     } catch (e) {
-      print('Error getting category suggestion: $e');
+      // print('Error getting category suggestion: $e');
       return null;
     }
   }
@@ -210,7 +210,7 @@ class AIService {
         return 'Low';
       }
     } catch (e) {
-      print('Error getting urgency suggestion: $e');
+      // print('Error getting urgency suggestion: $e');
       return null;
     }
   }
@@ -247,8 +247,9 @@ class AIService {
 
       return null;
     } catch (e) {
-      print('Error generating description: $e');
+      // print('Error generating description: $e');
       return null;
     }
   }
 }
+

@@ -86,7 +86,7 @@ class _NotificationItem extends StatelessWidget {
 
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: AppColors.primary.withOpacity(0.1),
+        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
         foregroundColor: AppColors.primary,
         child: Text(
           notification['actor'].split(' ').map((e) => e[0]).join(),

@@ -12,13 +12,13 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Mock data - clean and professional
     const user = {
-      "name": "Ananya Singh",
-      "city": "Ranchi",
-      "avatarUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face",
-      "issuesReported": 69,
-      "areasCleaned": 21,
-      "wasteReported": 10.4, // tons
-      "ecoScore": 0.87, // 87% - capped below 100% for realism
+      'name': 'Ananya Singh',
+      'city': 'Ranchi',
+      'avatarUrl': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face',
+      'issuesReported': 69,
+      'areasCleaned': 21,
+      'wasteReported': 10.4, // tons
+      'ecoScore': 0.87, // 87% - capped below 100% for realism
     };
 
     return Scaffold(
@@ -52,11 +52,11 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 45,
-                    backgroundImage: NetworkImage(user["avatarUrl"] as String),
+                    backgroundImage: NetworkImage(user['avatarUrl'] as String),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    user["name"] as String,
+                    user['name'] as String,
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -70,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
                       Icon(Icons.location_on, size: 16, color: Colors.grey.shade600),
                       const SizedBox(width: 4),
                       Text(
-                        user["city"] as String,
+                        user['city'] as String,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade600,
@@ -83,10 +83,10 @@ class ProfileScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Top contributor in your locality',
                       style: TextStyle(
                         fontSize: 12,
@@ -108,7 +108,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _CompactStatChip(
-                      value: user["issuesReported"].toString(),
+                      value: user['issuesReported'].toString(),
                       label: 'Reports Filed',
                       icon: Icons.description_outlined,
                     ),
@@ -116,7 +116,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _CompactStatChip(
-                      value: user["areasCleaned"].toString(),
+                      value: user['areasCleaned'].toString(),
                       label: 'Areas Cleaned',
                       icon: Icons.check_circle_outline,
                     ),
@@ -144,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -158,10 +158,10 @@ class ProfileScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.success.withOpacity(0.1),
+                          color: AppColors.success.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.eco,
                           color: AppColors.success,
                           size: 20,
@@ -203,7 +203,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   LinearPercentIndicator(
                     lineHeight: 8.0,
-                    percent: user["ecoScore"] as double,
+                    percent: user['ecoScore'] as double,
                     backgroundColor: Colors.grey.shade200,
                     progressColor: AppColors.success,
                     barRadius: const Radius.circular(4),
@@ -279,3 +279,4 @@ class _CompactStatChip extends StatelessWidget {
     );
   }
 }
+

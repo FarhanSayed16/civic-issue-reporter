@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:web_socket_channel/io.dart';
 import '../api/api_client.dart';
@@ -25,21 +24,21 @@ class WebSocketService {
     try {
       final sessionData = await _storageService.getSession();
       if (sessionData == null) {
-        print('No session data found, cannot connect to WebSocket');
+        // print('No session data found, cannot connect to WebSocket');
         return;
       }
 
       // Extract user ID from session or token
       final token = await _storageService.getToken();
       if (token == null) {
-        print('No token found, cannot connect to WebSocket');
+        // print('No token found, cannot connect to WebSocket');
         return;
       }
 
       // Extract user ID from JWT token
       _userId = _extractUserIdFromToken(token);
       if (_userId == null) {
-        print('Could not extract user ID from token');
+        // print('Could not extract user ID from token');
         return;
       }
 
@@ -54,24 +53,24 @@ class WebSocketService {
             final message = json.decode(data);
             _messageController?.add(message);
           } catch (e) {
-            print('Error parsing WebSocket message: $e');
+            // print('Error parsing WebSocket message: $e');
           }
         },
         onError: (error) {
-          print('WebSocket error: $error');
+          // print('WebSocket error: $error');
           _isConnected = false;
           _scheduleReconnect();
         },
         onDone: () {
-          print('WebSocket connection closed');
+          // print('WebSocket connection closed');
           _isConnected = false;
           _scheduleReconnect();
         },
       );
 
-      print('WebSocket connected successfully');
+      // print('WebSocket connected successfully');
     } catch (e) {
-      print('Failed to connect to WebSocket: $e');
+      // print('Failed to connect to WebSocket: $e');
       _scheduleReconnect();
     }
   }
@@ -98,7 +97,7 @@ class WebSocketService {
       final userId = payloadJson['sub'];
       return userId != null ? int.tryParse(userId.toString()) : null;
     } catch (e) {
-      print('Error extracting user ID from token: $e');
+      // print('Error extracting user ID from token: $e');
       return null;
     }
   }
@@ -108,7 +107,7 @@ class WebSocketService {
     
     _reconnectTimer = Timer(const Duration(seconds: 5), () {
       if (!_isConnected) {
-        print('Attempting to reconnect WebSocket...');
+        // print('Attempting to reconnect WebSocket...');
         connect();
       }
     });
@@ -118,7 +117,7 @@ class WebSocketService {
     _reconnectTimer?.cancel();
     _channel?.sink.close();
     _isConnected = false;
-    print('WebSocket disconnected');
+    // print('WebSocket disconnected');
   }
 
   bool get isConnected => _isConnected;
@@ -129,3 +128,4 @@ class WebSocketService {
     }
   }
 }
+

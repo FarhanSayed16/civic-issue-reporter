@@ -17,7 +17,7 @@ Dio _createDio() {
       
       // TODO: Replace with your VS Code developer tunnel URL
       // Get it from VS Code: Ports tab > Right-click port 8585 > Copy Address
-      baseUrl: 'https://3blkgv75-8585.inc1.devtunnels.ms/',
+      baseUrl: 'http://192.168.0.101:8585',
       
       // ⬆️ Increased timeouts to handle slower connections and image uploads
       connectTimeout: const Duration(seconds: 15),
@@ -55,3 +55,4 @@ Dio _createDio() {
 
   return dioInstance;
 }
+

@@ -2,9 +2,7 @@
 
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:io';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ImageUtils {
   /// Convert image bytes to base64 data URL
@@ -26,11 +24,12 @@ class ImageUtils {
     
     // If too large, we rely on ImagePicker's compression
     // This is a safety check - compression should happen at pick time
-    print('Warning: Image size ${imageBytes.length} bytes exceeds 2MB limit');
+    // print('Warning: Image size ${imageBytes.length} bytes exceeds 2MB limit');
     
     // Return original - compression should be handled by ImagePicker
     // In production, you might want to use a proper image compression library
     return imageBytes;
   }
 }
+
 

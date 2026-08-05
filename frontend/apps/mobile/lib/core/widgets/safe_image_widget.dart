@@ -13,14 +13,14 @@ class SafeImageWidget extends StatefulWidget {
   final Widget? errorWidget;
 
   const SafeImageWidget({
-    Key? key,
+    super.key,
     this.imageUrl,
     this.fit,
     this.width,
     this.height,
     this.placeholder,
     this.errorWidget,
-  }) : super(key: key);
+  });
 
   @override
   State<SafeImageWidget> createState() => _SafeImageWidgetState();

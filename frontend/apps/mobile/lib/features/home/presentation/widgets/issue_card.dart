@@ -28,7 +28,7 @@ class IssueCard extends StatelessWidget {
     return InkWell(
       onTap: () {
         // TODO: Navigate to the full Issue Details page
-        print("Tapped on Environmental Report #${issue.id}");
+        // print('Tapped on Environmental Report #${issue.id}');
       },
       child: Container(
         padding: const EdgeInsets.all(16.0),
@@ -40,7 +40,7 @@ class IssueCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // --- Card Header ---
-            Row( /* ... same as before ... */ ),
+            const Row( /* ... same as before ... */ ),
             const SizedBox(height: 8),
 
             // --- Issue Content ---

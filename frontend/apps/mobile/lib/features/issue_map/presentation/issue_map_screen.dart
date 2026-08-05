@@ -11,7 +11,7 @@ import '../../issues/data/issue_repository.dart';
 // ⚠️ DEMO MODE: Flag to enable mock hotspots for demo videos
 // Set to true to show mock environmental hotspots when real issues are few
 // MUST be disabled in production!
-const bool _DEMO_MODE_ENABLED = false; // Change to true for demo
+const bool _demoModeEnabled = false; // Change to true for demo
 
 class IssueMapScreen extends StatefulWidget {
   const IssueMapScreen({super.key});
@@ -35,7 +35,7 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
 
   Future<void> _getUserLocation() async {
     try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) return;
 
       LocationPermission permission = await Geolocator.checkPermission();
@@ -46,7 +46,7 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
 
       if (permission == LocationPermission.deniedForever) return;
 
-      Position position = await Geolocator.getCurrentPosition(
+      final Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.medium,
       );
       setState(() {
@@ -149,7 +149,7 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
         foregroundColor: Colors.black87,
         elevation: 0,
         actions: [
-          if (_DEMO_MODE_ENABLED)
+          if (_demoModeEnabled)
             Container(
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -175,13 +175,13 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
           }
 
           // Get real issues and filter out invalid coordinates
-          List<Issue> realIssues = (snapshot.data ?? [])
+          final List<Issue> realIssues = (snapshot.data ?? [])
               .where((issue) => issue.latitude != 0.0 || issue.longitude != 0.0)
               .toList();
 
           // ⚠️ DEMO MODE: Add mock hotspots if real issues are few
-          List<Issue> allIssues = List.from(realIssues);
-          if (_DEMO_MODE_ENABLED && realIssues.length < 3 && _userPosition != null) {
+          final List<Issue> allIssues = List.from(realIssues);
+          if (_demoModeEnabled && realIssues.length < 3 && _userPosition != null) {
             final mockHotspots = _generateMockHotspots(_userPosition!);
             allIssues.addAll(mockHotspots);
           }
@@ -275,13 +275,13 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
                     border: Border.all(color: Colors.white, width: 2.5),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         blurRadius: 4,
                         offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.location_on,
                     color: Colors.white,
                     size: 18,
@@ -305,7 +305,7 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
               color: (isResolved 
                 ? Colors.green.shade400 
                 : Colors.red.shade400
-              ).withOpacity(0.15), // Reduced opacity from 0.2 to 0.15
+              ).withValues(alpha: 0.15), // Reduced opacity from 0.2 to 0.15
             );
           }).whereType<CircleMarker>().toList();
 
@@ -342,7 +342,7 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -421,3 +421,7 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
     return degrees * (math.pi / 180);
   }
 }
+
+
+
+

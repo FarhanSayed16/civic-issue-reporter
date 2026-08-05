@@ -33,9 +33,14 @@ class AuthRepository {
 
       return token;
     } on DioException catch (e) {
-      print('Login Error: ${e.response?.data ?? e.message}');
-      throw Exception(
-          'Failed to login: ${e.response?.data['detail'] ?? e.message}');
+      // print('Login Error: ${e.response?.data ?? e.message}');
+            String errorMsg = e.message ?? 'Unknown error';
+      if (e.response?.data is Map) {
+        errorMsg = e.response?.data['detail']?.toString() ?? errorMsg;
+      } else if (e.response?.data != null) {
+        errorMsg = e.response!.data.toString();
+      }
+      throw Exception('Failed to login: $errorMsg');
     }
   }
 
@@ -68,10 +73,16 @@ class AuthRepository {
       );
       // ✅ On success: user is created in backend.
     } on DioException catch (e) {
-      print('Register Error: ${e.response?.data ?? e.message}');
-      throw Exception(
-        'Failed to register: ${e.response?.data['detail'] ?? e.message}',
-      );
+      // print('Register Error: ${e.response?.data ?? e.message}');
+            String errorMsg = e.message ?? 'Unknown error';
+      if (e.response?.data is Map) {
+        errorMsg = e.response?.data['detail']?.toString() ?? errorMsg;
+      } else if (e.response?.data != null) {
+        errorMsg = e.response!.data.toString();
+      }
+      throw Exception('Failed to register: $errorMsg');
     }
   }
 }
+
+

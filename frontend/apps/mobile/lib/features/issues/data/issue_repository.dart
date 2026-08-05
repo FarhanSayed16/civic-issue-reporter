@@ -86,19 +86,19 @@ class IssueRepository {
         () => dio.post(
           '/issues',
           data: {
-            "description": description,
-            "category": category,
-            "lat": lat,
-            "lng": lng,
-            "media_urls": [
+            'description': description,
+            'category': category,
+            'lat': lat,
+            'lng': lng,
+            'media_urls': [
               imageDataUrl
             ], // Send as data URL array like web site
-            "is_anonymous": isAnonymous,
-            "address_line1": addressLine1,
-            "address_line2": addressLine2,
-            "street": street,
-            "landmark": landmark,
-            "pincode": pincode,
+            'is_anonymous': isAnonymous,
+            'address_line1': addressLine1,
+            'address_line2': addressLine2,
+            'street': street,
+            'landmark': landmark,
+            'pincode': pincode,
           },
           options: Options(
             headers: options.headers,
@@ -112,21 +112,18 @@ class IssueRepository {
         maxRetries: 2, // Retry up to 2 times (3 total attempts)
         shouldRetry: (error) {
           // Retry on timeout/connection errors, but NOT on 409 (duplicate) or 4xx client errors
-          if (error is DioException) {
-            // Don't retry on client errors (4xx) except connection issues
-            if (error.response != null && error.response!.statusCode != null) {
-              final statusCode = error.response!.statusCode!;
-              if (statusCode >= 400 && statusCode < 500) {
-                return false; // Don't retry client errors (including 409 duplicate)
-              }
+          // Don't retry on client errors (4xx) except connection issues
+          if (error.response != null && error.response!.statusCode != null) {
+            final statusCode = error.response!.statusCode!;
+            if (statusCode >= 400 && statusCode < 500) {
+              return false; // Don't retry client errors (including 409 duplicate)
             }
-            // Retry on timeout and connection errors
-            return error.type == DioExceptionType.connectionTimeout ||
-                error.type == DioExceptionType.receiveTimeout ||
-                error.type == DioExceptionType.sendTimeout ||
-                error.type == DioExceptionType.connectionError;
           }
-          return false;
+          // Retry on timeout and connection errors
+          return error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.receiveTimeout ||
+              error.type == DioExceptionType.sendTimeout ||
+              error.type == DioExceptionType.connectionError;
         },
       );
 
@@ -398,3 +395,4 @@ class IssueRepository {
     }
   }
 }
+

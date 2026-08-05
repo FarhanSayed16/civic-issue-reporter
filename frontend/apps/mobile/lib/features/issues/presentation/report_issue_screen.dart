@@ -19,18 +19,18 @@ class ReportIssueScreen extends StatefulWidget {
 }
 
 class _ReportIssueScreenState extends State<ReportIssueScreen> {
+  bool _isLoading = false;
   final _formKey = GlobalKey<FormState>();
   final _descriptionController = TextEditingController();
   final _issueRepository = IssueRepository();
 
   Uint8List? _imageBytes;
-  String? _imageFileName;
+
   Position? _currentPosition;
   String _locationDisplay = 'Fetching location...'; // Display for location
   String _selectedCategory = 'Open Garbage Dump'; // Default category
   String _selectedUrgency = 'Medium'; // Default urgency
   bool _postAnonymously = false;
-  bool _isLoading = false;
 
   // Address fields like web site
   final _addressLine1Controller = TextEditingController();
@@ -102,7 +102,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
         maxHeight: 1920,
       );
       if (pickedFile != null) {
-        var bytes = await pickedFile.readAsBytes();
+        final bytes = await pickedFile.readAsBytes();
         
         // Validate size (max 2MB after compression)
         const maxSizeBytes = 2 * 1024 * 1024; // 2MB
@@ -115,7 +115,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
         
         setState(() {
           _imageBytes = bytes;
-          _imageFileName = pickedFile.name;
         });
       }
     } catch (e) {
@@ -127,7 +126,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
 
   Future<void> _getCurrentLocation() async {
     // Check if location services are enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       if (mounted) {
         _showSnackBar(
@@ -175,7 +174,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     setState(() { _locationDisplay = 'Getting your precise location...'; });
     try {
       // Force fresh location (no cache) for accurate coordinates
-      Position position = await Geolocator.getCurrentPosition(
+      final Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
         forceAndroidLocationManager: false,
       );
@@ -183,11 +182,11 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
 
       // --- UPDATED Resilient Geocoding ---
       try {
-        List<Placemark> placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
+        final List<Placemark> placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
         if (placemarks.isNotEmpty) {
-          Placemark place = placemarks.first;
+          final Placemark place = placemarks.first;
           setState(() {
-            _locationDisplay = "${place.locality}, ${place.administrativeArea}";
+            _locationDisplay = '${place.locality}, ${place.administrativeArea}';
           });
         }
       } catch (e) {
@@ -202,22 +201,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       if (mounted) _showSnackBar('Failed to get location: $e', isError: true);
     }
   }
-  Future<void> _reverseGeocode(Position position) async {
-    try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
-      if (placemarks.isNotEmpty) {
-        Placemark place = placemarks.first;
-        setState(() {
-          _locationDisplay = "${place.locality}, ${place.administrativeArea}";
-        });
-      } else {
-        setState(() { _locationDisplay = 'Location: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}'; });
-      }
-    } catch (e) {
-      if (mounted) _showSnackBar('Failed to reverse geocode: $e', isError: true);
-      setState(() { _locationDisplay = 'Location: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}'; });
-    }
-  }
+
 
   // --- DEMO MODE: Pool of environmental issue descriptions for variation ---
   // This ensures the auto-detect button shows different descriptions each time
@@ -229,32 +213,32 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       'urgency': 'High',
     },
     {
-      'description': "Plastic waste accumulation on the roadside. Multiple plastic bags, bottles, and packaging materials scattered around, creating an eyesore and environmental hazard.",
+      'description': 'Plastic waste accumulation on the roadside. Multiple plastic bags, bottles, and packaging materials scattered around, creating an eyesore and environmental hazard.',
       'category': 'Plastic Pollution', // Fixed: matches dropdown exactly
       'urgency': 'Medium',
     },
     {
-      'description': "Overflowing waste bin near the park entrance. Garbage is spilling onto the sidewalk, attracting stray animals and emitting foul odor.",
+      'description': 'Overflowing waste bin near the park entrance. Garbage is spilling onto the sidewalk, attracting stray animals and emitting foul odor.',
       'category': 'Garbage Overflow', // Fixed: matches dropdown exactly
       'urgency': 'High',
     },
     {
-      'description': "Open waste dumping site close to residential buildings. Unauthorized waste disposal causing air pollution and potential health risks for nearby residents.",
+      'description': 'Open waste dumping site close to residential buildings. Unauthorized waste disposal causing air pollution and potential health risks for nearby residents.',
       'category': 'Illegal Dumping / Litter', // Fixed: matches dropdown exactly
       'urgency': 'High',
     },
     {
-      'description': "Medical waste and discarded syringes found in public area. This poses serious health and safety risks, especially for children playing nearby.",
+      'description': 'Medical waste and discarded syringes found in public area. This poses serious health and safety risks, especially for children playing nearby.',
       'category': 'Biomedical Waste',
       'urgency': 'High',
     },
     {
-      'description': "Construction debris and rubble left unattended on the street. Large concrete blocks and metal scraps blocking pedestrian pathways.",
+      'description': 'Construction debris and rubble left unattended on the street. Large concrete blocks and metal scraps blocking pedestrian pathways.',
       'category': 'Construction Waste',
       'urgency': 'Medium',
     },
     {
-      'description': "E-waste including old electronics and batteries dumped near water body. Risk of toxic chemicals leaching into groundwater and soil contamination.",
+      'description': 'E-waste including old electronics and batteries dumped near water body. Risk of toxic chemicals leaching into groundwater and soil contamination.',
       'category': 'Electronic Waste (E-Waste)', // Fixed: matches dropdown exactly
       'urgency': 'High',
     },
@@ -287,7 +271,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   void _shareIssue(String platform) {
     // In a real app, you'd integrate with platform-specific sharing APIs.
     // For now, we'll use share_plus as a general share intent.
-    final String textToShare = 'I just reported an environmental issue: "${_descriptionController.text}" via SwachhCity app! #SwachhCity #${_selectedCategory}';
+    final String textToShare = 'I just reported an environmental issue: "${_descriptionController.text}" via SwachhCity app! #SwachhCity #$_selectedCategory';
     Share.share(textToShare, subject: 'New Environmental Report');
     _showSnackBar('Sharing to $platform (via generic share intent)...');
   }
@@ -297,7 +281,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     setState(() {
       _descriptionController.clear();
       _imageBytes = null;
-      _imageFileName = null;
       _selectedCategory = 'Open Garbage Dump';
       _selectedUrgency = 'Medium';
       _postAnonymously = false;
@@ -427,11 +410,11 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Row(
+          title: const Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 24),
-              const SizedBox(width: 12),
-              const Expanded(
+              SizedBox(width: 12),
+              Expanded(
                 child: Text(
                   'Duplicate Issue Detected',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -468,7 +451,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(LucideIcons.fileText, size: 16, color: AppColors.primary),
+                            const Icon(LucideIcons.fileText, size: 16, color: AppColors.primary),
                             const SizedBox(width: 8),
                             Text(
                               'Issue #${dup.issueId}',
@@ -491,7 +474,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: _getStatusColor(dup.status).withOpacity(0.1),
+                                color: _getStatusColor(dup.status).withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -738,7 +721,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.cancel, color: Colors.white),
-                        onPressed: () => setState(() { _imageBytes = null; _imageFileName = null; }),
+                        onPressed: () => setState(() { _imageBytes = null; }),
                       ),
                     ],
                   ),
@@ -763,7 +746,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
               ElevatedButton.icon(
                 onPressed: _isLoading ? null : _magicWrite,
                 icon: const Icon(LucideIcons.sparkles, color: Colors.white),
-                label: const Text("AI Suggestion: AI AUTO DETECT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                label: const Text('AI Suggestion: AI AUTO DETECT', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -775,7 +758,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
 
               // Category Dropdown
               DropdownButtonFormField<String>(
-                value: _selectedCategory,
+                initialValue: _selectedCategory,
                 isExpanded: true, // Fix overflow by expanding to available width
                 items: ['Open Garbage Dump', 'Plastic Pollution', 'Open Burning', 'Water Body Pollution', 'Construction Waste', 'Electronic Waste (E-Waste)', 'Biomedical Waste', 'Green Space Degradation', 'Drainage Blockage', 'Water Pollution / Contaminated Water', 'Garbage Overflow', 'Illegal Dumping / Litter', 'Other Environmental Issues'].map((v) => DropdownMenuItem(
                   value: v,
@@ -800,7 +783,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
 
               // Urgency Dropdown
               DropdownButtonFormField<String>(
-                value: _selectedUrgency,
+                initialValue: _selectedUrgency,
                 items: ['High', 'Medium', 'Low'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                 onChanged: (val) => setState(() => _selectedUrgency = val!),
                 decoration: InputDecoration(
@@ -826,7 +809,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                   subtitle: const Text('Your personal details will not be shown on the public feed.'),
                   value: _postAnonymously,
                   onChanged: (val) => setState(() => _postAnonymously = val),
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 24),
@@ -923,3 +906,5 @@ class _ImageButton extends StatelessWidget {
     );
   }
 }
+
+
