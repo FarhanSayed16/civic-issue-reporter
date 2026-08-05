@@ -36,6 +36,7 @@ import {
   Brain,
   Layers,
   MonitorSmartphone,
+  Download,
 } from 'lucide-react';
 
 const NAV = [
@@ -468,6 +469,9 @@ export default function LandingPage() {
             ))}
           </nav>
           <div className="hidden sm:flex items-center gap-1.5">
+            <a href="/downloads/swachhcity.apk" download="SwachhCity.apk" className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/5 transition-colors" title="Download Android App">
+              <Download size={15} /> App
+            </a>
             {!isAuthenticated && (
               <Link to="/login" className="px-3.5 py-2 text-[13px] font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/5 transition-colors">Log in</Link>
             )}
@@ -525,7 +529,7 @@ export default function LandingPage() {
                 Photo-backed environmental reports, live hotspot maps, and authority dashboards — connecting citizens with the teams that clean, in real time.
               </p>
 
-              <div className="lp-hero-item flex flex-col sm:flex-row gap-3 mb-8" style={{ animationDelay: '240ms' }}>
+              <div className="lp-hero-item flex flex-col sm:flex-row gap-3 mb-4" style={{ animationDelay: '240ms' }}>
                 <Link to={isAuthenticated ? dashboardPath(user) : '/signup'} className="lp-cta-pulse group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-accent hover:bg-accent-dark text-white font-semibold text-[15px] transition-all hover:-translate-y-0.5">
                   {isAuthenticated ? 'Open dashboard' : 'Start reporting'}
                   <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
@@ -533,6 +537,12 @@ export default function LandingPage() {
                 <Link to={secondaryHref} className="inline-flex items-center justify-center px-7 py-3.5 rounded-xl border border-white/20 bg-white/[0.04] hover:bg-white/[0.08] text-white/90 font-medium text-[15px] transition-all">
                   {isAuthenticated ? 'Continue to app' : 'Log in to web'}
                 </Link>
+              </div>
+              <div className="lp-hero-item flex items-center gap-3 mb-8" style={{ animationDelay: '280ms' }}>
+                <a href="/downloads/swachhcity.apk" download="SwachhCity.apk" className="inline-flex items-center gap-2 text-[13px] text-white/60 hover:text-accent-light transition-colors group">
+                  <Download size={15} className="group-hover:animate-bounce" />
+                  <span>Download Android App <span className="text-accent/80 font-semibold">(54 MB)</span></span>
+                </a>
               </div>
 
               {/* Trust row */}
@@ -903,15 +913,15 @@ export default function LandingPage() {
             <Reveal className="lg:col-span-5">
               <SectionLabel>Mobile</SectionLabel>
               <h2 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-semibold text-primary tracking-tight mb-4">Take SwachhCity with you</h2>
-              <p className="text-neutral-600 leading-relaxed mb-8 text-[15px] sm:text-base max-w-md">Field reporting works best on mobile. Native Android and iOS apps are on the way — use the full web experience on your phone today.</p>
+              <p className="text-neutral-600 leading-relaxed mb-8 text-[15px] sm:text-base max-w-md">Field reporting works best on mobile. The native Android app is now available for download — or use the full web experience on your phone.</p>
               <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-                <button type="button" onClick={() => handleDownload('android')} className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-neutral-900 text-white text-sm font-medium hover:bg-neutral-800 transition-all hover:-translate-y-0.5">
-                  <Smartphone size={18} /> Android <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-md bg-white/12 text-white/90">Soon</span>
-                </button>
+                <a href="/downloads/swachhcity.apk" download="SwachhCity.apk" className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-semibold transition-all hover:-translate-y-0.5 shadow-[0_8px_24px_rgba(13,148,136,0.3)]">
+                  <Smartphone size={18} /> Download for Android
+                </a>
                 <button type="button" onClick={() => handleDownload('ios')} className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl border-[1.5px] border-neutral-800 text-neutral-900 text-sm font-medium hover:bg-neutral-50 transition-all hover:-translate-y-0.5">
                   <Smartphone size={18} /> iOS <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600">Soon</span>
                 </button>
-                <Link to={isAuthenticated ? dashboardPath(user) : '/signup'} className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-semibold transition-all hover:-translate-y-0.5 shadow-[0_8px_24px_rgba(13,148,136,0.3)]">Use web on phone</Link>
+                <Link to={isAuthenticated ? dashboardPath(user) : '/signup'} className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-medium transition-all hover:-translate-y-0.5">Use web on phone</Link>
               </div>
               <p className="mt-5 text-xs text-neutral-400 max-w-sm">Tap a screen below to preview · Auto-advances every 4 seconds</p>
               <div className="mt-6 flex flex-wrap gap-2">
@@ -1064,6 +1074,7 @@ export default function LandingPage() {
                 <li><Link to="/login" className="hover:text-white transition-colors">Log in</Link></li>
                 <li><Link to="/signup" className="hover:text-white transition-colors">Sign up</Link></li>
                 {isAuthenticated && <li><Link to={dashboardPath(user)} className="hover:text-white transition-colors">Dashboard</Link></li>}
+                <li><a href="/downloads/swachhcity.apk" download="SwachhCity.apk" className="inline-flex items-center gap-1.5 hover:text-accent-light transition-colors"><Download size={14} /> Android App</a></li>
               </ul>
             </div>
             <div>
@@ -1081,7 +1092,9 @@ export default function LandingPage() {
             <div className="flex items-center gap-3">
                <span>Web platform</span>
                <span className="w-1 h-1 rounded-full bg-white/20"></span>
-               <span>Mobile apps coming soon</span>
+               <a href="/downloads/swachhcity.apk" download="SwachhCity.apk" className="hover:text-accent-light transition-colors">Android app available</a>
+               <span className="w-1 h-1 rounded-full bg-white/20"></span>
+               <span>iOS coming soon</span>
             </div>
           </div>
         </div>
