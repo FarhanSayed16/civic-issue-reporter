@@ -14,12 +14,13 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+  bool _isLoading = false;
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _authRepository = AuthRepository();
-  bool _isLoading = false;
+
   bool _obscureText = true;
 
   void _signup() async {
@@ -96,7 +97,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       children: [
                         Text(
                           'Already have an account?',
-                          style: GoogleFonts.poppins(fontSize: 16, color: Colors.white.withOpacity(0.8)),
+                          style: GoogleFonts.poppins(fontSize: 16, color: Colors.white.withValues(alpha: 0.8)),
                         ),
                         TextButton(
                           onPressed: () => Navigator.of(context).pop(),
@@ -112,7 +113,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20)],
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20)],
                       ),
                       child: Form(
                         key: _formKey,
@@ -186,3 +187,5 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 }
+
+

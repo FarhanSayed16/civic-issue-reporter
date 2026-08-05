@@ -19,8 +19,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _authRepository = AuthRepository();
-  
-  bool _isLoading = false;
+
   bool _isSaving = false;
 
   @override
@@ -110,7 +109,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   children: [
                     CircleAvatar(
                       radius: 60,
-                      backgroundColor: AppColors.primary.withOpacity(0.2),
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.2),
                       backgroundImage: widget.userData['profile_picture_url'] != null && 
                           widget.userData['profile_picture_url'].isNotEmpty
                           ? NetworkImage(widget.userData['profile_picture_url'])
@@ -292,3 +291,6 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 }
+
+
+

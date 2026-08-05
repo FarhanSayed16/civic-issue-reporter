@@ -20,6 +20,7 @@ class ReportIssueScreen extends StatefulWidget {
 }
 
 class _ReportIssueScreenState extends State<ReportIssueScreen> {
+  bool _isLoading = false;
   final _formKey = GlobalKey<FormState>();
   final _descriptionController = TextEditingController();
   final _issueRepository = IssueRepository();
@@ -30,7 +31,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   String _locationDisplay = 'Fetching location...'; // Display for location
   String _selectedCategory = 'Open Garbage Dump'; // Default category (environmental)
   bool _postAnonymously = false;
-  bool _isLoading = false;
 
   // Address fields like web site
   final _addressLine1Controller = TextEditingController();
@@ -514,10 +514,10 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.1),
+                          color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: AppColors.primary.withOpacity(0.3)),
+                              color: AppColors.primary.withValues(alpha: 0.3)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -580,7 +580,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                                             horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
                                           color: AppColors.primary
-                                              .withOpacity(0.1),
+                                              .withValues(alpha: 0.1),
                                           borderRadius:
                                               BorderRadius.circular(4),
                                         ),
@@ -707,10 +707,10 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.1),
+                          color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: AppColors.primary.withOpacity(0.3)),
+                              color: AppColors.primary.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           _aiSuggestion,
@@ -733,7 +733,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
 
               // Category Dropdown
               DropdownButtonFormField<String>(
-                value: _selectedCategory,
+                initialValue: _selectedCategory,
                 isExpanded: true, // Fix overflow by expanding to available width
                 items: [
                   'Open Garbage Dump',
@@ -887,7 +887,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                       'Your personal details will not be shown on the public feed.'),
                   value: _postAnonymously,
                   onChanged: (val) => setState(() => _postAnonymously = val),
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 24),
@@ -950,3 +950,6 @@ class _ImageButton extends StatelessWidget {
     );
   }
 }
+
+
+

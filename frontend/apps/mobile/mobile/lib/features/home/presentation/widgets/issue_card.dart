@@ -27,7 +27,7 @@ class IssueCard extends StatelessWidget {
     return InkWell(
       onTap: () {
         // TODO: Navigate to the full Issue Details page
-        print("Tapped on Issue #${issue.id}");
+        // print("Tapped on Issue #${issue.id}");
       },
       child: Container(
         padding: const EdgeInsets.all(16.0),

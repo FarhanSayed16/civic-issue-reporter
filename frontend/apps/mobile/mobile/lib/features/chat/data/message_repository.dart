@@ -65,9 +65,13 @@ class MessageRepository {
         '/messages/issues/$issueId/read',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-    } on DioException catch (e) {
+    } on DioException {
       // Don't throw error for read status updates
-      print('Failed to mark messages as read: ${e.message}');
+      // print('Failed to mark messages as read: ${e.message}');
     }
   }
 }
+
+
+
+

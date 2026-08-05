@@ -218,7 +218,7 @@ class _NotificationItem extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: isRead 
             ? Colors.grey.shade300 
-            : AppColors.primary.withOpacity(0.1),
+            : AppColors.primary.withValues(alpha: 0.1),
         foregroundColor: isRead 
             ? Colors.grey.shade600 
             : AppColors.primary,

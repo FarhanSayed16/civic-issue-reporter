@@ -86,7 +86,7 @@ class AuthRepository {
       await _storageService.clearSession();
     } catch (e) {
       // Even if clearing fails, we should still proceed with logout
-      print('Error during logout: $e');
+      // print('Error during logout: $e');
     }
   }
 
@@ -137,3 +137,4 @@ class AuthRepository {
     }
   }
 }
+

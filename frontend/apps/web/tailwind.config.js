@@ -8,22 +8,37 @@ module.exports = {
     extend: {
       colors: {
         // Refined Government UI Palette
-        mainBg: '#F7F8FA',
+        mainBg: '#F8FAFC',
 
         // Deep authoritative blue for chrome and CTAs
         primary: {
-          DEFAULT: '#0F2A59',
-          light: '#1E3A8A',
-          dark: '#0B1E40',
+          DEFAULT: '#0B1E40 ',
+          light: '#163161',
+          dark: '#071530',
           foreground: '#FFFFFF'
         },
 
-        // Teal/green accent for active/success
+        // Teal accent for success / primary actions (softer than neon green)
         accent: {
-          DEFAULT: '#16A34A',
-          light: '#22C55E',
-          dark: '#15803D',
+          DEFAULT: '#0D9488',
+          light: '#2DD4BF',
+          dark: '#0F766E',
           foreground: '#FFFFFF'
+        },
+
+        // Warm gold accent for stats, badges, highlights
+        amber: {
+          DEFAULT: '#F59E0B',
+          light: '#FCD34D',
+          dark: '#D97706',
+          foreground: '#FFFFFF'
+        },
+
+        // Emerald for success states
+        emerald: {
+          DEFAULT: '#10B981',
+          light: '#34D399',
+          dark: '#059669'
         },
 
         // Neutral grayscale for backgrounds and text
@@ -103,14 +118,18 @@ module.exports = {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
-      // Added some beautiful box shadows
+      // Added some beautiful box shadows for premium feel
       boxShadow: {
-        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
-        'medium': '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        'hard': '0 10px 40px -10px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.06)',
-        'glow-primary': '0 0 20px rgba(59, 130, 246, 0.3)',
-        'glow-secondary': '0 0 20px rgba(139, 92, 246, 0.3)',
-        'glow-accent': '0 0 20px rgba(245, 158, 11, 0.3)'
+        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+        'medium': '0 10px 30px -5px rgba(0, 0, 0, 0.08)',
+        'hard': '0 20px 40px -10px rgba(0, 0, 0, 0.12)',
+        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+        'glow-primary': '0 0 25px rgba(11, 30, 64, 0.2)',
+        'glow-accent': '0 0 25px rgba(13, 148, 136, 0.3)'
+      },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'hero-pattern': "url('/assets/pattern.svg')",
       }
     }
   },

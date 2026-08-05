@@ -4,7 +4,7 @@ import '../../issues/presentation/home_screen.dart';
 import '../../issue_map/presentation/issue_map_screen.dart';
 import '../../issues/presentation/report_issue_screen.dart';
 import '../../profile/presentation/user_dashboard_screen.dart'; // 👈 Import the new UserDashboardScreen
-import '../../notifications/presentation/notification_modal.dart'; // Import notification modal
+// Import notification modal
 import 'widgets/bottom_nav_bar.dart';
 
 class AppShell extends StatefulWidget {
