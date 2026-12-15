@@ -23,6 +23,7 @@ import {
 // --- new imports for search/suggestions ---
 import { useDebounce } from "@/hooks/debounce";
 import { useSearchIssuesQuery } from "@/features/api/issues.api";
+import { dashboardPath } from "@/utils/dashboardPath";
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -55,10 +56,11 @@ const Header = () => {
     return item.adminOnly ? okAuth && role === "admin" : okAuth;
   });
 
-  // Navigate to /issues?keyword=… and hide suggestions
+  // Admin → /issues; citizen → /report (both honor ?search=)
   const doSearch = (keyword) => {
     setShowSuggestions(false);
-    navigate(`/issues?search=${encodeURIComponent(keyword)}`);
+    const base = role === 'admin' ? '/issues' : '/report';
+    navigate(`${base}?search=${encodeURIComponent(keyword)}`);
     setMobileOpen(false);
   };
 
@@ -101,7 +103,7 @@ const Header = () => {
     if (action === "profile") {
       navigate("/profile");
     } else if (action === "dashboard") {
-      navigate("/home");
+      navigate(dashboardPath(user));
     }
   };
 
@@ -109,7 +111,7 @@ const Header = () => {
 <header className="bg-primary text-white shadow-lg fixed top-0 left-0 right-0 z-[1000] h-14">
       <div className="w-full px-4 sm:px-6 py-3 flex justify-between items-center">
         {/* Logo */}
-        <Link to="/home" className="flex items-center gap-2.5">
+        <Link to={isAuthenticated ? dashboardPath(user) : '/'} className="flex items-center gap-2.5">
           <img src="/logo.png" alt="SwachhCity Logo" className="h-7 w-auto object-contain" />
           <span className="text-2xl font-display font-bold text-white tracking-tight">SwachhCity</span>
         </Link>
@@ -309,7 +311,7 @@ const Header = () => {
                 </li>
                 <li>
                   <Link
-                    to={"/home"}
+                    to={dashboardPath(user)}
                     className="flex items-center gap-3 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors"
                     onClick={() => setMobileOpen(false)}
                   >

@@ -1,4 +1,4 @@
-// src/router.js
+// src/router.jsx
 import React from 'react';
 import { createBrowserRouter, createRoutesFromElements, Route } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
@@ -13,9 +13,13 @@ import {
 import { NotFound } from './components';
 import { IssueDetailsPanel } from './components/IssueDetailsPanel';
 import AllIssuesAdminPage from './pages/AllIssuesAdminPage';
+import AllIssuesPage from './pages/AllIssuesPage';
 import HelpSettingsPage from './pages/HelpSettingsPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import UserDashboardPage from './pages/UserDashboardPage';
+import MyReportsPage from './pages/MyReportsPage';
+import ReportsPage from './pages/ReportsPage';
+import RoleHome from './components/RoleHome';
 
 export default createBrowserRouter(
   createRoutesFromElements(
@@ -41,7 +45,7 @@ export default createBrowserRouter(
         }
       />
 
-      {/* Authenticated app shell (no landing; pathless layout) */}
+      {/* Authenticated app shell */}
       <Route element={<MainLayout />}>
         <Route
           path="/home"
@@ -60,9 +64,25 @@ export default createBrowserRouter(
           }
         />
         <Route
-          path="/help-settings"
+          path="/reports"
           element={
             <AuthLayout authentication={true} roles={['admin']}>
+              <ReportsPage />
+            </AuthLayout>
+          }
+        />
+        <Route
+          path="/report"
+          element={
+            <AuthLayout authentication={true} roles={['citizen', 'admin']}>
+              <AllIssuesPage />
+            </AuthLayout>
+          }
+        />
+        <Route
+          path="/help-settings"
+          element={
+            <AuthLayout authentication={true} roles={['citizen', 'admin']}>
               <HelpSettingsPage />
             </AuthLayout>
           }
@@ -78,8 +98,11 @@ export default createBrowserRouter(
         <Route
           path="/my-issues"
           element={
-            <AuthLayout authentication={true} roles={['admin']}>
-              <UserDashboardPage />
+            <AuthLayout authentication={true} roles={['citizen', 'admin']}>
+              <RoleHome
+                admin={<UserDashboardPage />}
+                citizen={<MyReportsPage />}
+              />
             </AuthLayout>
           }
         />
@@ -101,6 +124,9 @@ export default createBrowserRouter(
         />
         <Route path="*" element={<NotFound />} />
       </Route>
+
+      {/* Catch-all outside shell (e.g. /about with no MainLayout) */}
+      <Route path="*" element={<NotFound />} />
     </>
   )
 );

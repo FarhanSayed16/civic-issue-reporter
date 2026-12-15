@@ -11,6 +11,7 @@ import { faSpinner, faExclamationCircle } from '@fortawesome/free-solid-svg-icon
 import { Phone, Lock, ArrowRight, Shield, MapPin, BarChart3 } from 'lucide-react';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { useHCaptcha } from '../hooks/useHCaptcha';
+import { dashboardPath } from '../utils/dashboardPath';
 
 const Login = () => {
   const { register, handleSubmit, formState: { errors } } = useForm();
@@ -22,8 +23,6 @@ const Login = () => {
   const { siteKey, loading: hcaptchaLoading } = useHCaptcha();
   const hcaptchaRef = useRef(null);
   const [hcaptchaToken, setHcaptchaToken] = useState(null);
-
-  const from = location.state?.from || '/home';
 
   const onSubmit = async (data) => {
     setServerError('');
@@ -47,7 +46,12 @@ const Login = () => {
       };
       const response = await login(payload).unwrap();
       dispatch(setCredentials(response));
-      navigate(from, { replace: true });
+      const from = location.state?.from;
+      const dest =
+        from && from !== '/login' && from !== '/signup'
+          ? from
+          : dashboardPath(response?.user);
+      navigate(dest, { replace: true });
     } catch (err) {
       setServerError(err?.data?.detail || 'Login failed. Please check your credentials.');
       dispatch(logout());
