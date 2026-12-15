@@ -9,6 +9,8 @@ passlib[bcrypt]>=1.7.4
 bcrypt==3.2.2
 boto3>=1.26.0
 cloudinary>=1.36.0
+# Prefer: pip install "pydantic>=1.10.26,<2.0.0"
+# If your environment already has pydantic 2.x, also: pip install pydantic-settings
 pydantic>=1.10.26,<2.0.0
 python-multipart>=0.0.6
 cryptography>=42.0.7
