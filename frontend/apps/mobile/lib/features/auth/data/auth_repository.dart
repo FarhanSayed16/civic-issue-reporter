@@ -12,6 +12,9 @@ class AuthRepository {
   // 👇 LOGIN with encrypted password
   Future<Token> login(String phoneNumber, String password) async {
     try {
+      // Wake sleeping Render free-tier before the real login (can take ~1 min).
+      await warmApi();
+
       // Encrypt password like web app
       final encryptedPassword =
           await _encryptionService.encryptJson({'secret': password});
@@ -33,8 +36,13 @@ class AuthRepository {
 
       return token;
     } on DioException catch (e) {
-      // print('Login Error: ${e.response?.data ?? e.message}');
-            String errorMsg = e.message ?? 'Unknown error';
+      if (e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionTimeout) {
+        throw Exception(
+          'Server is waking up (common on free hosting). Wait a moment and try again.',
+        );
+      }
+      String errorMsg = e.message ?? 'Unknown error';
       if (e.response?.data is Map) {
         errorMsg = e.response?.data['detail']?.toString() ?? errorMsg;
       } else if (e.response?.data != null) {
@@ -51,6 +59,8 @@ class AuthRepository {
     required String password,
   }) async {
     try {
+      await warmApi();
+
       // Encrypt password and fingerprint check like web app
       final encPwd =
           await _encryptionService.encryptJson({'secret': password});
@@ -73,8 +83,13 @@ class AuthRepository {
       );
       // ✅ On success: user is created in backend.
     } on DioException catch (e) {
-      // print('Register Error: ${e.response?.data ?? e.message}');
-            String errorMsg = e.message ?? 'Unknown error';
+      if (e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionTimeout) {
+        throw Exception(
+          'Server is waking up (common on free hosting). Wait a moment and try again.',
+        );
+      }
+      String errorMsg = e.message ?? 'Unknown error';
       if (e.response?.data is Map) {
         errorMsg = e.response?.data['detail']?.toString() ?? errorMsg;
       } else if (e.response?.data != null) {
