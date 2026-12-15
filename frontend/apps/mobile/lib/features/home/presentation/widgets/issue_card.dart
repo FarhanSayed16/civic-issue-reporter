@@ -1,91 +1,165 @@
-// File: E:/civic-issue-reporter/apps/mobile/lib/features/home/presentation/widgets/issue_card.dart
-
 import 'package:flutter/material.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import '../../../../data/models/issue.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/safe_image_widget.dart';
+import '../../../../core/widgets/status_chip.dart';
+import '../../../issues/presentation/issue_detail_screen.dart';
 
 class IssueCard extends StatelessWidget {
   final Issue issue;
   const IssueCard({super.key, required this.issue});
 
-  // Helper to get an icon based on category
   IconData _getCategoryIcon(String category) {
-    // ... same as before
-    switch (category.toLowerCase()) {
-      case 'pothole': return LucideIcons.milestone;
-      case 'streetlight': return LucideIcons.lightbulb;
-      case 'garbage': return LucideIcons.trash2;
-      case 'water': return LucideIcons.droplets;
-      default: return LucideIcons.circleAlert;
+    final cat = category.toLowerCase();
+    if (cat.contains('garbage') || cat.contains('dump') || cat.contains('litter')) {
+      return LucideIcons.trash2;
     }
+    if (cat.contains('water') || cat.contains('drain')) {
+      return LucideIcons.droplets;
+    }
+    if (cat.contains('plastic')) return LucideIcons.package;
+    if (cat.contains('burn')) return LucideIcons.flame;
+    if (cat.contains('green') || cat.contains('tree')) {
+      return LucideIcons.treePine;
+    }
+    return LucideIcons.circleAlert;
   }
 
   @override
   Widget build(BuildContext context) {
+    final displayName = issue.isAnonymous ? 'Anonymous' : issue.user.name;
+
     return InkWell(
       onTap: () {
-        // TODO: Navigate to the full Issue Details page
-        // print('Tapped on Environmental Report #${issue.id}');
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => IssueDetailScreen(issue: issue),
+          ),
+        );
       },
       child: Container(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: Color(0xFFF0F2F5), width: 1.0)),
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- Card Header ---
-            const Row( /* ... same as before ... */ ),
-            const SizedBox(height: 8),
-
-            // --- Issue Content ---
-            Text(issue.description, style: const TextStyle(fontSize: 16, height: 1.4)),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                  backgroundImage: (!issue.isAnonymous &&
+                          issue.user.avatarUrl != null &&
+                          issue.user.avatarUrl!.startsWith('http'))
+                      ? NetworkImage(issue.user.avatarUrl!)
+                      : null,
+                  child: (issue.isAnonymous ||
+                          issue.user.avatarUrl == null ||
+                          !issue.user.avatarUrl!.startsWith('http'))
+                      ? Icon(
+                          issue.isAnonymous
+                              ? LucideIcons.userRound
+                              : LucideIcons.user,
+                          size: 18,
+                          color: AppColors.primary,
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        timeago.format(issue.createdAt),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textLight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                StatusChip(status: issue.status),
+              ],
+            ),
             const SizedBox(height: 12),
-
-            // --- NEW: Image Display (Safe handling for base64 and network URLs) ---
+            Text(
+              issue.description,
+              style: const TextStyle(fontSize: 15, height: 1.4),
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 12),
             if (issue.imageUrl != null && issue.imageUrl!.isNotEmpty)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SafeImageWidget(
                   imageUrl: issue.imageUrl!,
                   fit: BoxFit.cover,
-                  width: null, // Let it expand to container width naturally
-                  height: 200, // Constrain height to prevent memory issues
-                  placeholder: const Center(child: CircularProgressIndicator()),
-                  errorWidget: const Icon(Icons.broken_image, color: Colors.grey, size: 48),
+                  height: 200,
+                  placeholder: const SizedBox(
+                    height: 200,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  errorWidget: const SizedBox(
+                    height: 120,
+                    child: Center(
+                      child: Icon(Icons.broken_image, color: Colors.grey),
+                    ),
+                  ),
                 ),
               ),
-            const SizedBox(height: 12),
-
-            // --- UPDATED: Interactive Action Bar ---
+            if (issue.imageUrl != null && issue.imageUrl!.isNotEmpty)
+              const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _StatIcon(
                   icon: LucideIcons.trendingUp,
                   text: issue.upvoteCount.toString(),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Upvote feature coming soon!'))),
                 ),
-                _StatIcon(
-                  icon: LucideIcons.repeat,
-                  text: issue.shareCount.toString(),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reshare feature coming soon!'))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _StatIcon(
+                    icon: _getCategoryIcon(issue.category),
+                    text: issue.category,
+                  ),
                 ),
-                _StatIcon(icon: _getCategoryIcon(issue.category), text: issue.category),
                 IconButton(
-                  icon: const Icon(LucideIcons.share2, color: AppColors.textLight, size: 20),
+                  tooltip: 'Share',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  icon: const Icon(
+                    LucideIcons.share2,
+                    color: AppColors.textLight,
+                    size: 20,
+                  ),
                   onPressed: () async {
                     try {
                       await Share.share(
-                        'Environmental Report #${issue.id}\n\n${issue.description}\n\nCategory: ${issue.category}\nStatus: ${issue.status == 'new' ? 'Reported' : issue.status == 'in_progress' ? 'Cleanup In Progress' : issue.status == 'resolved' ? 'Cleaned Up' : issue.status}\n\nHelp monitor environmental health in your city with SwachhCity!',
+                        'Environmental Report #${issue.id}\n\n${issue.description}\n\n'
+                        'Category: ${issue.category}\n'
+                        'Status: ${AppColors.statusLabel(issue.status)}\n\n'
+                        'Shared via SwachhCity',
                         subject: 'Environmental Report - ${issue.category}',
                       );
-                    } catch (e) {
+                    } catch (_) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Failed to share report')),
@@ -96,8 +170,31 @@ class IssueCard extends StatelessWidget {
                 ),
               ],
             ),
-
-            if (issue.status == 'resolved') ...[ /* ... same as before ... */ ]
+            if (issue.status == 'resolved') ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.check_circle, size: 16, color: AppColors.success),
+                    SizedBox(width: 8),
+                    Text(
+                      'This area has been cleaned up',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -105,29 +202,32 @@ class IssueCard extends StatelessWidget {
   }
 }
 
-// Updated helper widget for the stat icons to be tappable
 class _StatIcon extends StatelessWidget {
   final IconData icon;
   final String text;
-  final VoidCallback? onTap; // Make onTap optional
 
-  const _StatIcon({required this.icon, required this.text, this.onTap});
+  const _StatIcon({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container( // Wrap with container for a larger tap area
-        color: Colors.transparent, // Makes the container itself invisible
-        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: AppColors.textLight),
-            const SizedBox(width: 6),
-            Text(text, style: const TextStyle(color: AppColors.textLight, fontWeight: FontWeight.w500)),
-          ],
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: AppColors.textLight),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textLight,
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

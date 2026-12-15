@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart'; // Part of the flutter_map package
 import 'package:geolocator/geolocator.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../data/models/issue.dart';
 import '../../../data/models/user.dart';
 import '../../issues/data/issue_repository.dart';
+import '../../issues/presentation/issue_detail_screen.dart';
 
 // ⚠️ DEMO MODE: Flag to enable mock hotspots for demo videos
 // Set to true to show mock environmental hotspots when real issues are few
@@ -249,24 +252,13 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
               point: LatLng(issue.latitude, issue.longitude),
               child: GestureDetector(
                 onTap: () {
-                  final nearbyCount = nearbyIssues.where((i) {
-                    final distance = _calculateDistance(
-                      issue.latitude, issue.longitude,
-                      i.latitude, i.longitude,
+                  if (isMock) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('[DEMO] ${issue.category}')),
                     );
-                    return distance < 0.1; // ~100 meters
-                  }).length;
-                  
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isMock 
-                          ? '[DEMO] ${issue.category} - Mock hotspot for demo'
-                          : '$nearbyCount environmental report${nearbyCount > 1 ? 's' : ''} in this area: ${issue.category}',
-                      ),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
+                    return;
+                  }
+                  _showIssuePreview(issue);
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -400,6 +392,73 @@ class _IssueMapScreenState extends State<IssueMapScreen> {
           );
         },
       ),
+    );
+  }
+
+  void _showIssuePreview(Issue issue) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      issue.category,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  StatusChip(status: issue.status),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                issue.description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => IssueDetailScreen(issue: issue),
+                      ),
+                    );
+                  },
+                  child: const Text('View details'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

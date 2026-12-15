@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../data/auth_repository.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -154,24 +153,6 @@ class _SignupScreenState extends State<SignupScreen> {
                               style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
                               onPressed: _signup,
                               child: const Text('Sign Up'),
-                            ),
-                            const SizedBox(height: 20),
-                            const Row(
-                              children: [
-                                Expanded(child: Divider()),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                  child: Text('Or', style: TextStyle(color: AppColors.textLight)),
-                                ),
-                                Expanded(child: Divider()),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                              onPressed: () { /* TODO: Implement Google Sign Up */ },
-                              icon: SvgPicture.asset('assets/icons/google_logo.svg', height: 20),
-                              label: Text('Sign up with Google', style: GoogleFonts.poppins(color: AppColors.textDark)),
                             ),
                           ],
                         ),

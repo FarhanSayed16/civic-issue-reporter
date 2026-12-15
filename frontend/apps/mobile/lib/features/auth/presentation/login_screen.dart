@@ -1,13 +1,12 @@
 // File: E:/civic-issue-reporter/apps/mobile/lib/features/auth/presentation/login_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/storage_service.dart';
 import '../data/auth_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import 'signup_screen.dart';
-import '../../shell/presentation/app_shell.dart'; // ✅ Import AppShell
+import '../../shell/presentation/app_shell.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -24,7 +23,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _storageService = StorageService();
 
   bool _obscureText = true;
-  bool _rememberMe = false;
 
   void _login() async {
     if (_isLoading) return;
@@ -169,50 +167,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                // Google Sign-in button
-                                OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: Size(double.infinity, isSmallScreen ? 45 : 50),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12)),
-                                    side: BorderSide(color: Colors.grey.shade300),
-                                  ),
-                                  onPressed: () {
-                                    // TODO: Implement Google Sign In
-                                  },
-                                  icon: SvgPicture.asset(
-                                      'assets/icons/google_logo.svg',
-                                      height: 20),
-                                  label: Text(
-                                    'Continue with Google',
-                                    style: GoogleFonts.poppins(
-                                      color: AppColors.textDark,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: isSmallScreen ? 14 : 16,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: isSmallScreen ? 16 : 20),
-
-                                // Separator
-                                Row(
-                                  children: [
-                                    const Expanded(child: Divider()),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Text(
-                                        'Or login with',
-                                        style: TextStyle(
-                                          color: AppColors.textLight,
-                                          fontSize: isSmallScreen ? 12 : 14,
-                                        ),
-                                      ),
-                                    ),
-                                    const Expanded(child: Divider()),
-                                  ],
-                                ),
-                                SizedBox(height: isSmallScreen ? 16 : 20),
-
                                 // Phone field
                                 TextFormField(
                                   controller: _usernameController,
@@ -251,44 +205,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                               () => _obscureText = !_obscureText),
                                     ),
                                   ),
-                                ),
-                                SizedBox(height: isSmallScreen ? 12 : 16),
-
-                                // Remember me - responsive layout
-                                Flex(
-                                  direction: isVerySmallScreen ? Axis.vertical : Axis.horizontal,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Checkbox(
-                                          value: _rememberMe,
-                                          onChanged: (val) =>
-                                              setState(() => _rememberMe = val!),
-                                        ),
-                                        Text(
-                                          'Remember me',
-                                          style: TextStyle(fontSize: isSmallScreen ? 13 : 14),
-                                        ),
-                                      ],
-                                    ),
-                                    if (isVerySmallScreen) const SizedBox(height: 8),
-                                    TextButton(
-                                      onPressed: () {},
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: isSmallScreen ? 8 : 16,
-                                          vertical: isSmallScreen ? 4 : 8,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        'Forgot Password?',
-                                        style: TextStyle(fontSize: isSmallScreen ? 13 : 14),
-                                      ),
-                                    ),
-                                  ],
                                 ),
                                 SizedBox(height: isSmallScreen ? 16 : 20),
 
