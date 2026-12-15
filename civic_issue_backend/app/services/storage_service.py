@@ -89,10 +89,12 @@ class StorageService:
             except Exception:
                 pass
 
+        base = (getattr(settings, "API_PUBLIC_URL", None) or "http://localhost:8585").rstrip("/")
+        safe_name = quote(filename)
+
         if self.provider == "cloudinary":
             # Client PUTs file body to backend; backend streams to Cloudinary.
-            safe_name = quote(filename)
-            upload_url = f"/issues/upload/{safe_name}"
+            upload_url = f"{base}/issues/upload/{safe_name}"
             return {
                 "url": upload_url,
                 "expires_in": expiry,
@@ -102,10 +104,9 @@ class StorageService:
                 "provider": "cloudinary",
             }
 
-        # Local fallback
-        safe_name = quote(filename)
-        upload_url = f"/issues/upload/{safe_name}"
-        public_url = f"/static/uploads/{safe_name}"
+        # Local disk (dev / demo)
+        upload_url = f"{base}/issues/upload/{safe_name}"
+        public_url = f"{base}/static/uploads/{safe_name}"
         return {
             "url": upload_url,
             "expires_in": expiry,
@@ -166,7 +167,8 @@ class StorageService:
         path = os.path.join(upload_dir, safe)
         with open(path, "wb") as f:
             f.write(data)
-        return f"/static/uploads/{safe}"
+        base = (getattr(settings, "API_PUBLIC_URL", None) or "http://localhost:8585").rstrip("/")
+        return f"{base}/static/uploads/{safe}"
 
     def _build_public_url(self, key: str) -> str:
         if self.endpoint_url:
