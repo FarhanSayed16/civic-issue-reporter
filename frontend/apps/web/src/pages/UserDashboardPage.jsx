@@ -38,23 +38,10 @@ function ChatModal({ issue, onClose, onSendMessage, newMessage, setNewMessage })
     scrollToBottom();
   }, [messages]);
 
-  // Debug logging
-  React.useEffect(() => {
-    console.log('Messages API Debug:', {
-      issueId: issue.id,
-      initialMessages,
-      messagesLoading,
-      messagesError,
-      messages
-    });
-  }, [issue.id, initialMessages, messagesLoading, messagesError, messages]);
-
   // Initialize messages from API
   React.useEffect(() => {
     if (initialMessages && initialMessages.length > 0) {
-      console.log('Loading initial messages:', initialMessages);
-      // Sort messages by creation time (oldest first, newest at bottom)
-      const sortedMessages = [...initialMessages].sort((a, b) => 
+      const sortedMessages = [...initialMessages].sort((a, b) =>
         new Date(a.created_at) - new Date(b.created_at)
       );
       setMessages(sortedMessages);
@@ -64,7 +51,6 @@ function ChatModal({ issue, onClose, onSendMessage, newMessage, setNewMessage })
   // Handle WebSocket messages
   React.useEffect(() => {
     const handleNewMessage = (data) => {
-      console.log('WebSocket message received:', data);
       if (data.type === 'new_message' && data.issue_id === issue.id) {
         const newMessage = {
           id: data.id || Date.now(),

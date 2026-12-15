@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { dashboardPath } from '@/utils/dashboardPath';
 import {
   Menu,
   X,
@@ -319,12 +320,6 @@ function RingChart({ percent, color, size = 56, visible }) {
       />
     </svg>
   );
-}
-
-function dashboardPath(user) {
-  if (!user) return '/login';
-  if (user.role === 'admin') return '/home';
-  return '/profile';
 }
 
 function scrollToId(id) {

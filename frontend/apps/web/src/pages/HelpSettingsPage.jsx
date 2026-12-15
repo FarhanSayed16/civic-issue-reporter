@@ -6,8 +6,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 export default function HelpSettingsPage(){
   const faqs = [
-    { id: 1, question: 'How do I report an environmental issue?', answer: 'Go to the All Environmental Reports page and click "+ Report New Environmental Issue". Fill in the details and submit.' },
-    { id: 2, question: 'How can I track an environmental report status?', answer: 'Open "All Environmental Reports" and use search or filters to find the report. The status is shown in the list.' },
+    { id: 1, question: 'How do I report an environmental issue?', answer: 'Open "New report" in the sidebar (or go to /report). Add a photo, pin the location, choose a category, and submit.' },
+    { id: 2, question: 'How can I track an environmental report status?', answer: 'Citizens: open "My reports". Authorities: use Dashboard, All reports, or Assigned reports. Status shows as Reported, In progress, or Resolved.' },
     { id: 3, question: 'Who can resolve environmental issues?', answer: 'Environmental reports are handled by the appropriate environmental authority or waste management department based on category and location.' },
   ];
   const manualUrl = '#';
