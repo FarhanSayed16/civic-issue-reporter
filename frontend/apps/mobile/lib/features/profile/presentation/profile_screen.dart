@@ -1,236 +1,315 @@
-// File: E:/civic-issue-reporter/apps/mobile/lib/features/profile/presentation/profile_screen.dart
-
 import 'package:flutter/material.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/error_state.dart';
+import '../../../data/models/issue.dart';
+import '../../../data/models/user.dart';
+import '../../issues/data/issue_repository.dart';
+import '../../my_reports/presentation/my_reports_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../data/user_repository.dart';
 
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+class ProfileScreen extends StatefulWidget {
+  /// When false, hide the leading back control (tab root).
+  final bool showBackButton;
+
+  const ProfileScreen({super.key, this.showBackButton = true});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _userRepo = UserRepository();
+  final _issueRepo = IssueRepository();
+  late Future<_ProfileData> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<_ProfileData> _load() async {
+    final user = await _userRepo.getMe();
+    List<Issue> issues = [];
+    try {
+      issues = await _issueRepo.getMyIssues(useCache: true);
+    } catch (_) {
+      // Stats optional if issues fail
+    }
+    return _ProfileData(user: user, issues: issues);
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Mock data - clean and professional
-    const user = {
-      'name': 'Ananya Singh',
-      'city': 'Ranchi',
-      'avatarUrl': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face',
-      'issuesReported': 69,
-      'areasCleaned': 21,
-      'wasteReported': 10.4, // tons
-      'ecoScore': 0.87, // 87% - capped below 100% for realism
-    };
-
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
-        leading: const BackButton(),
-        title: const Text('Profile', style: TextStyle(fontWeight: FontWeight.w600)),
+        automaticallyImplyLeading: widget.showBackButton,
+        title: const Text('Profile'),
         actions: [
           IconButton(
+            tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
               );
             },
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Clean Profile Header
-            Container(
-              width: double.infinity,
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 24.0),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 45,
-                    backgroundImage: NetworkImage(user['avatarUrl'] as String),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    user['name'] as String,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+      body: FutureBuilder<_ProfileData>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return ErrorState(
+              message: snapshot.error?.toString().replaceFirst('Exception: ', '') ??
+                  'Could not load profile',
+              onRetry: () => setState(() => _future = _load()),
+            );
+          }
+          final data = snapshot.data!;
+          final user = data.user;
+          final issues = data.issues;
+          final filed = issues.length;
+          final cleaned = issues.where((i) => i.status == 'resolved').length;
+          final trust = ((user.trustScore ?? 100).clamp(0, 100)) / 100.0;
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              setState(() => _future = _load());
+              await _future;
+            },
+            child: ListView(
+              children: [
+                Container(
+                  width: double.infinity,
+                  color: AppColors.surface,
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Column(
                     children: [
-                      Icon(Icons.location_on, size: 16, color: Colors.grey.shade600),
-                      const SizedBox(width: 4),
+                      CircleAvatar(
+                        radius: 44,
+                        backgroundColor:
+                            AppColors.primary.withValues(alpha: 0.12),
+                        backgroundImage: user.avatarUrl != null &&
+                                user.avatarUrl!.startsWith('http')
+                            ? NetworkImage(user.avatarUrl!)
+                            : null,
+                        child: user.avatarUrl == null ||
+                                !user.avatarUrl!.startsWith('http')
+                            ? Text(
+                                user.name.isNotEmpty
+                                    ? user.name[0].toUpperCase()
+                                    : '?',
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
                       Text(
-                        user['city'] as String,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
+                        user.name,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // Subtle credibility line
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Top contributor in your locality',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Compact Horizontal Stat Chips
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _CompactStatChip(
-                      value: user['issuesReported'].toString(),
-                      label: 'Reports Filed',
-                      icon: Icons.description_outlined,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _CompactStatChip(
-                      value: user['areasCleaned'].toString(),
-                      label: 'Areas Cleaned',
-                      icon: Icons.check_circle_outline,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _CompactStatChip(
-                      value: '${user["wasteReported"]}t',
-                      label: 'Waste Reported',
-                      icon: Icons.delete_outline,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Compact Eco-Score Section
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
+                      if (user.phoneNumber != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          user.phoneNumber!,
+                          style: const TextStyle(color: AppColors.textLight),
                         ),
-                        child: const Icon(
-                          Icons.eco,
-                          color: AppColors.success,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      ],
+                      if (user.ward != null && user.ward!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
+                            const Icon(Icons.location_on,
+                                size: 16, color: AppColors.textLight),
+                            const SizedBox(width: 4),
                             Text(
-                              'Eco-Score',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
-                              ),
-                            ),
-                            Text(
-                              'Your environmental contribution rating',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey,
+                              user.ward!,
+                              style: const TextStyle(
+                                color: AppColors.textLight,
+                                fontSize: 14,
                               ),
                             ),
                           ],
                         ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _CompactStatChip(
+                          value: '$filed',
+                          label: 'Reports filed',
+                          icon: Icons.description_outlined,
+                        ),
                       ),
-                      Text(
-                        '${((user["ecoScore"] as double) * 100).toInt()}%',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.success,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _CompactStatChip(
+                          value: '$cleaned',
+                          label: 'Areas cleaned',
+                          icon: Icons.check_circle_outline,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _CompactStatChip(
+                          value: '${(trust * 100).round()}%',
+                          label: 'Trust score',
+                          icon: Icons.verified_outlined,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  LinearPercentIndicator(
-                    lineHeight: 8.0,
-                    percent: user['ecoScore'] as double,
-                    backgroundColor: Colors.grey.shade200,
-                    progressColor: AppColors.success,
-                    barRadius: const Radius.circular(4),
-                    padding: EdgeInsets.zero,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Based on verified reports and community impact',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade600,
-                      fontStyle: FontStyle.italic,
+                ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const MyReportsScreen(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(LucideIcons.folderOpen,
+                                color: AppColors.primary),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'My reports',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                            Icon(Icons.chevron_right,
+                                color: AppColors.textLight),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.success.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.eco,
+                                color: AppColors.success, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Eco-Score',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  'Based on your trust score',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textLight,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '${(trust * 100).round()}%',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.success,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      LinearPercentIndicator(
+                        lineHeight: 8,
+                        percent: trust,
+                        backgroundColor: AppColors.chipBackground,
+                        progressColor: AppColors.success,
+                        barRadius: const Radius.circular(4),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+              ],
             ),
-
-            const SizedBox(height: 24),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-// Compact stat chip widget
+class _ProfileData {
+  final User user;
+  final List<Issue> issues;
+  _ProfileData({required this.user, required this.issues});
+}
+
 class _CompactStatChip extends StatelessWidget {
   final String value;
   final String label;
@@ -245,31 +324,27 @@ class _CompactStatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 24, color: AppColors.primary),
+          Icon(icon, size: 22, color: AppColors.primary),
           const SizedBox(height: 8),
           Text(
             value,
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey.shade600,
-            ),
+            style: const TextStyle(fontSize: 11, color: AppColors.textLight),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -279,4 +354,3 @@ class _CompactStatChip extends StatelessWidget {
     );
   }
 }
-

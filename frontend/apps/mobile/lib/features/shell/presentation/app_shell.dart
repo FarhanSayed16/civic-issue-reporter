@@ -21,7 +21,7 @@ class _AppShellState extends State<AppShell> {
     IssueMapScreen(),
     HomeScreen(),
     ReportIssueScreen(),
-    ProfileScreen(), // 👈 Replaced placeholder with ProfileScreen
+    ProfileScreen(showBackButton: false),
   ];
 
   void _onItemTapped(int index) {
