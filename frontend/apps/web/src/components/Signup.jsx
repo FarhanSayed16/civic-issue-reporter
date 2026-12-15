@@ -1,7 +1,10 @@
 import { useLoginMutation, useRegisterMutation } from '../features/api/auth.api';
 import { encryptJson, packPasswordB64 } from '../lib/crypto';
 import React, { useState, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom'; // Import Link for navigation
+import { useNavigate, Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { setCredentials } from '../features/auth/authSlice';
+import { dashboardPath } from '../utils/dashboardPath';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faUser, faEnvelope, faPhone, faLock, faCheckCircle, faSpinner, faExclamationCircle, faChevronDown, faUserPlus
@@ -37,6 +40,7 @@ const Button = ({ children, className, ...props }) => (
 
 function Signup() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { siteKey, loading: hcaptchaLoading } = useHCaptcha();
   const hcaptchaRef = useRef(null);
   const [hcaptchaToken, setHcaptchaToken] = useState(null);
@@ -131,12 +135,13 @@ function Signup() {
         const encPhoneLogin = await encryptJson({ secret: formData.phone_number });
         const packedPhoneLogin = packPasswordB64(encPhoneLogin.nonce, encPhoneLogin.ciphertext);
         
-        await login({ 
-          phone_number: packedPhoneLogin, 
+        const loginRes = await login({
+          phone_number: packedPhoneLogin,
           password: packed,
-          hcaptcha_token: hcaptchaToken
+          hcaptcha_token: hcaptchaToken,
         }).unwrap();
-        navigate('/'); // Navigate to home or dashboard
+        dispatch(setCredentials(loginRes));
+        navigate(dashboardPath(loginRes?.user), { replace: true });
       }
     } catch (err) {
       console.error('Registration error:', err);

@@ -19,17 +19,38 @@ const baseQuery = fetchBaseQuery({
 const baseQueryWithReauth = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result?.error?.status === 401) {
+  // Avoid infinite loop if refresh itself 401s
+  const isRefreshCall =
+    typeof args === 'object' && args?.url && String(args.url).includes('/auth/refresh');
+
+  if (result?.error?.status === 401 && !isRefreshCall) {
+    const state = api.getState();
+    const refreshToken =
+      state?.auth?.refreshToken || localStorage.getItem('refreshToken');
+
+    if (!refreshToken || refreshToken === 'null' || refreshToken === 'undefined') {
+      api.dispatch(logout());
+      return result;
+    }
+
     const refreshResult = await baseQuery(
-      { url: '/auth/refresh', method: 'POST' },
+      {
+        url: '/auth/refresh',
+        method: 'POST',
+        body: { refresh_token: refreshToken },
+      },
       api,
       extraOptions
     );
 
-    if (refreshResult?.data) {
-      // Update token in auth state
+    if (refreshResult?.data?.access_token) {
       api.dispatch({ type: 'auth/tokenReceived', payload: refreshResult.data });
-      // retry original
+      if (refreshResult.data.user) {
+        api.dispatch({
+          type: 'auth/setCredentials',
+          payload: refreshResult.data,
+        });
+      }
       result = await baseQuery(args, api, extraOptions);
     } else {
       api.dispatch(logout());

@@ -13,22 +13,27 @@ const authSlice = createSlice({
     setCredentials: (state, action) => {
       const { user, access_token, refresh_token } = action.payload;
       state.user = user;
-      state.token = access_token;
-      state.refreshToken = refresh_token;
+      if (access_token) {
+        state.token = access_token;
+        localStorage.setItem('accessToken', access_token);
+      }
+      // Preserve existing refresh token when hydrating from /me
+      if (refresh_token) {
+        state.refreshToken = refresh_token;
+        localStorage.setItem('refreshToken', refresh_token);
+      }
       state.isAuthenticated = true;
-      
-      // Store token in localStorage for WebSocket service
-      localStorage.setItem('accessToken', access_token);
-      localStorage.setItem('refreshToken', refresh_token);
     },
     tokenReceived: (state, action) => {
       const { access_token, refresh_token } = action.payload;
-      state.token = access_token;
-      state.refreshToken = refresh_token;
-      
-      // Store updated tokens in localStorage
-      localStorage.setItem('accessToken', access_token);
-      localStorage.setItem('refreshToken', refresh_token);
+      if (access_token) {
+        state.token = access_token;
+        localStorage.setItem('accessToken', access_token);
+      }
+      if (refresh_token) {
+        state.refreshToken = refresh_token;
+        localStorage.setItem('refreshToken', refresh_token);
+      }
     },
     // features/authSlice.js
 // ...
