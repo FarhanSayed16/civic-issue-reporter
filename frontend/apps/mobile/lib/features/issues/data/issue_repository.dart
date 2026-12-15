@@ -75,13 +75,9 @@ class IssueRepository {
 
       final options = Options(headers: {'Authorization': 'Bearer $token'});
 
-      // --- STEP 1: Convert image to data URL ---
-      final imageDataUrl = ImageUtils.bytesToDataUrl(imageBytes);
+      // Prefer Cloudinary/local upload URL; fall back to base64 data URL.
+      final mediaUrl = await _uploadImage(imageBytes, token);
 
-      // --- STEP 2: Create issue with data URL directly ---
-      // Note: Backend auto-assigns department based on category, so we don't send it
-      // Use extended timeouts for image uploads (base64 can be large)
-      // Retry on timeout errors (but NOT on 409 duplicate errors)
       final createIssueResponse = await RetryService.retryRequest(
         () => dio.post(
           '/issues',
@@ -90,9 +86,7 @@ class IssueRepository {
             'category': category,
             'lat': lat,
             'lng': lng,
-            'media_urls': [
-              imageDataUrl
-            ], // Send as data URL array like web site
+            'media_urls': [mediaUrl],
             'is_anonymous': isAnonymous,
             'address_line1': addressLine1,
             'address_line2': addressLine2,
@@ -102,11 +96,8 @@ class IssueRepository {
           },
           options: Options(
             headers: options.headers,
-            // Extended timeouts for large image uploads
-            receiveTimeout: const Duration(
-                seconds: 120), // 2 minutes for receiving response
-            sendTimeout: const Duration(
-                seconds: 120), // 2 minutes for sending large base64 data
+            receiveTimeout: const Duration(seconds: 120),
+            sendTimeout: const Duration(seconds: 120),
           ),
         ),
         maxRetries: 2, // Retry up to 2 times (3 total attempts)
@@ -201,6 +192,62 @@ class IssueRepository {
         rethrow;
       }
       throw Exception('An unexpected error occurred: ${e.toString()}');
+    }
+  }
+
+  /// Upload bytes via initiate-upload + PUT; returns public URL or data URL fallback.
+  Future<String> _uploadImage(Uint8List imageBytes, String token) async {
+    final compressed = await ImageUtils.compressImage(imageBytes);
+    final filename = 'mobile_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    try {
+      final init = await dio.post(
+        '/issues/initiate-upload',
+        queryParameters: {'filename': filename},
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+      final data = Map<String, dynamic>.from(init.data as Map);
+      final uploadUrl = data['url']?.toString();
+      var publicUrl = data['public_url']?.toString();
+      if (uploadUrl == null || uploadUrl.isEmpty) {
+        return ImageUtils.bytesToDataUrl(compressed);
+      }
+
+      final putRes = await dio.put(
+        uploadUrl,
+        data: compressed,
+        options: Options(
+          headers: {'Content-Type': 'application/octet-stream'},
+          sendTimeout: const Duration(seconds: 120),
+          receiveTimeout: const Duration(seconds: 120),
+        ),
+      );
+      final body = putRes.data;
+      if (body is Map) {
+        publicUrl = body['url']?.toString() ??
+            body['public_url']?.toString() ??
+            publicUrl;
+      }
+      if (publicUrl != null && publicUrl.isNotEmpty) {
+        return publicUrl;
+      }
+    } catch (_) {
+      // Fall through to base64
+    }
+    return ImageUtils.bytesToDataUrl(compressed);
+  }
+
+  Future<Issue> getIssueById(int id) async {
+    try {
+      final response = await RetryService.retryRequest(
+        () => dio.get('/issues/$id'),
+        shouldRetry: RetryService.isRetryableError,
+      );
+      return Issue.fromJson(Map<String, dynamic>.from(response.data as Map));
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw Exception('Report not found');
+      }
+      throw Exception('Failed to load report. Please try again.');
     }
   }
 

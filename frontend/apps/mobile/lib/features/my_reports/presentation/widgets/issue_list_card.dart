@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/models/issue.dart';
+import '../../../issues/presentation/issue_detail_screen.dart';
 
 class IssueListCard extends StatelessWidget {
   final Issue issue;
@@ -35,7 +36,11 @@ class IssueListCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () {
-          // TODO: Navigate to a detailed issue view screen
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => IssueDetailScreen(issue: issue),
+            ),
+          );
         },
         borderRadius: BorderRadius.circular(16),
         child: Padding(

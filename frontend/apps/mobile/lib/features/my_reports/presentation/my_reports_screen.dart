@@ -56,19 +56,15 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.green.shade50, Colors.blue.shade50],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.shade200),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Your Environmental Impact',
+                        'Your impact',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -79,16 +75,16 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _buildImpactStat('$totalReported', 'Reports Filed'),
-                          _buildImpactStat('$cleanedUp', 'Cleaned Up'),
-                          _buildImpactStat('$inProgress', 'In Progress'),
+                          _buildImpactStat('$totalReported', 'Reports filed'),
+                          _buildImpactStat('$cleanedUp', 'Cleaned up'),
+                          _buildImpactStat('$inProgress', 'In progress'),
                         ],
                       ),
                       if (cleanedUp > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
-                            '🎉 You\'ve helped clean up $cleanedUp environmental issue${cleanedUp > 1 ? 's' : ''}!',
+                            'You helped clean up $cleanedUp area${cleanedUp > 1 ? 's' : ''}.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.green.shade700,
