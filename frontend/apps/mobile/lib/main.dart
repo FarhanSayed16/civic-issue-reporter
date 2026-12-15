@@ -1,10 +1,9 @@
-// File: E:/civic-issue-reporter/apps/mobile/lib/main.dart
-
 import 'package:flutter/material.dart';
-import 'core/theme/app_theme.dart'; // 👈 Import your new theme file
-import 'features/auth/presentation/login_screen.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/auth_gate.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 
@@ -15,10 +14,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Civic Reporter',
-      // 👇 Apply the custom light theme for the whole app
+      title: 'SwachhCity',
       theme: AppTheme.lightTheme,
-      home: const LoginScreen(),
+      home: const AuthGate(),
     );
   }
 }
