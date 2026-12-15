@@ -1,7 +1,22 @@
 import os
 from typing import List
 
-from pydantic import BaseSettings
+# Support pydantic v1 (BaseSettings in pydantic) and v2 (pydantic-settings)
+_PYDANTIC_V2 = False
+_ConfigDict = None
+try:
+    from pydantic_settings import BaseSettings  # pydantic v2
+    from pydantic import ConfigDict as _ConfigDict
+
+    _PYDANTIC_V2 = True
+except ImportError:
+    try:
+        from pydantic import BaseSettings  # pydantic v1
+    except ImportError as e:
+        raise ImportError(
+            "Install pydantic<2 or pydantic-settings. "
+            "Preferred: pip install -r requirements.txt"
+        ) from e
 
 # Optional dotenv import - not required if .env file is not used
 try:
@@ -72,6 +87,7 @@ class Settings(BaseSettings):
     HCAPTCHA_SITE_KEY: str = ""
     DEMO_MODE: bool = False
     STORAGE_PROVIDER: str = "local"
+    API_PUBLIC_URL: str = "http://localhost:8585"
     CLOUDINARY_CLOUD_NAME: str = ""
     CLOUDINARY_API_KEY: str = ""
     CLOUDINARY_API_SECRET: str = ""
@@ -79,17 +95,18 @@ class Settings(BaseSettings):
     # Keep as plain string so pydantic does not JSON-parse comma lists
     CORS_ORIGINS_RAW: str = ""
 
-    class Config:
-        env_file = env_path
-        case_sensitive = False
-        # Fields filled in __init__ after parsing; ignore env for complex names we handle manually
-        fields = {
-            "ENCRYPTION_KEY": {"env": "ENCRYPTION_KEY"},
-            "CORS_ORIGINS_RAW": {"env": "CORS_ORIGINS"},
-            "S3_BUCKET": {"env": ["S3_BUCKET", "S3_BUCKET_NAME"]},
-            "CLOUDINARY_API_SECRET": {"env": ["CLOUDINARY_API_SECRET", "CLOUDINARY_SECRET_KEY"]},
-            "CLOUDINARY_CLOUD_NAME": {"env": ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_NAME"]},
-        }
+    if _PYDANTIC_V2:
+        model_config = _ConfigDict(
+            env_file=env_path,
+            case_sensitive=False,
+            extra="ignore",
+        )
+    else:
+
+        class Config:
+            env_file = env_path
+            case_sensitive = False
+            extra = "ignore"
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -105,6 +122,9 @@ class Settings(BaseSettings):
         self.STORAGE_PROVIDER = (
             os.getenv("STORAGE_PROVIDER", self.STORAGE_PROVIDER) or "local"
         ).lower()
+        self.API_PUBLIC_URL = (
+            os.getenv("API_PUBLIC_URL", self.API_PUBLIC_URL) or "http://localhost:8585"
+        ).rstrip("/")
         self.CLOUDINARY_CLOUD_NAME = os.getenv(
             "CLOUDINARY_CLOUD_NAME",
             os.getenv("CLOUDINARY_NAME", self.CLOUDINARY_CLOUD_NAME),

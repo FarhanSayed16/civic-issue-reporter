@@ -15,26 +15,15 @@ storage_service = StorageService()
 
 @router.post("/initiate-upload", response_model=UploadInitiateResponse)
 def initiate_upload(filename: str):
-    """Step 1: Get upload URL/instructions for photo storage."""
-    provider = getattr(storage_service, "provider", "local").lower()
-    if provider == "local":
-        raise HTTPException(
-            status_code=400,
-            detail="Local disk uploads disabled. Set STORAGE_PROVIDER=cloudinary (or s3).",
-        )
+    """Step 1: Get upload URL/instructions for photo storage (local | cloudinary | s3)."""
     upload_data = storage_service.generate_presigned_upload(filename)
     return upload_data
 
 
 @router.put("/upload/{filename}")
 async def upload_file(filename: str, file: bytes = Body(...)):
-    """Receive file body and store via Cloudinary / S3 when configured."""
+    """Receive file body and store via local disk, Cloudinary, or S3."""
     provider = getattr(storage_service, "provider", "local").lower()
-    if provider == "local":
-        raise HTTPException(
-            status_code=400,
-            detail="Local uploads are disabled. Configure cloudinary or s3.",
-        )
     try:
         public_url = storage_service.upload_bytes(file, filename)
         return {"url": public_url, "public_url": public_url, "provider": provider}
@@ -71,11 +60,15 @@ def get_issues(
     radius: Optional[float] = Query(5.0, description="Radius in km for nearby issues"),
     category: Optional[str] = Query(None, description="Filter by category"),
     status: Optional[str] = Query(None, description="Filter by status"),
+    search: Optional[str] = Query(None, description="Search in description"),
+    sort: Optional[str] = Query("created_at", description="Sort field"),
     db: Session = Depends(get_db)
 ):
     """Get list of issues with optional filtering"""
     issue_service = IssueService(db)
-    issues = issue_service.get_issues(lat, lng, radius, category, status)
+    issues = issue_service.get_issues(
+        lat, lng, radius, category, status, search=search, sort=sort or "created_at"
+    )
     return issues
 
 @router.get("/my-issues", response_model=List[IssueOut])
