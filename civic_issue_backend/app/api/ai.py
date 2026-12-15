@@ -21,13 +21,14 @@ from app.services.ai_service import AIService
 from app.services.issue_service import IssueService
 from app.core.db import get_db
 from app.core.rate_limiter import limiter
+from app.core.config import settings
 
 
 router = APIRouter()
 ai = AIService()
 
-# Demo mode check
-DEMO_MODE = os.getenv('DEMO_MODE', 'false').lower() == 'true'
+# Prefer settings so .env and process env stay in sync
+DEMO_MODE = bool(settings.DEMO_MODE)
 
 def load_mock_ai_detection():
     """Load mock AI detection data"""

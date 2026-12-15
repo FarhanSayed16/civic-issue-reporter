@@ -61,11 +61,27 @@ def root():
 
 @app.get("/health")
 def health():
-    """Liveness/readiness for hosts (Render health checks)."""
+    """Liveness for hosts. DB ping is reported but does not fail the process."""
+    db_status = "unknown"
+    try:
+        from sqlalchemy import text
+        from app.core.db import SessionLocal
+
+        db = SessionLocal()
+        try:
+            db.execute(text("SELECT 1"))
+            db_status = "ok"
+        finally:
+            db.close()
+    except Exception as e:
+        db_status = f"degraded: {type(e).__name__}"
+
+    overall = "ok" if db_status == "ok" else "degraded"
     return {
-        "status": "ok",
+        "status": overall,
         "app": "swachhcity",
         "env": settings.APP_ENV,
+        "db": db_status,
         "db_schema": settings.DB_SCHEMA if settings.is_postgres else "sqlite",
         "storage": settings.STORAGE_PROVIDER,
         "demo_mode": settings.DEMO_MODE,

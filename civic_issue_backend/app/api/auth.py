@@ -271,12 +271,18 @@ async def login_plain(data: dict, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=f"Login error: {str(e)}")
 
 @router.post("/refresh", response_model=Token)
-def refresh(data: dict = None):
-    """Refresh token endpoint - placeholder implementation"""
-    # TODO: Implement proper token refresh logic
+def refresh(data: dict = None, db: Session = Depends(get_db)):
+    """Exchange a valid refresh JWT for a new access + refresh pair."""
     if not data or "refresh_token" not in data:
         raise HTTPException(status_code=422, detail="refresh_token is required")
-    return {"access_token": "refreshed-access-token", "refresh_token": "refreshed-refresh-token", "token_type": "bearer"}
+    service = AuthService(db)
+    tokens = service.refresh_tokens(data["refresh_token"])
+    if not tokens:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        )
+    return tokens
 
 @router.get("/hcaptcha/site-key")
 def get_hcaptcha_site_key():

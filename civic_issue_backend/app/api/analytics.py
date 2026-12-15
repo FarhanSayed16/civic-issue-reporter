@@ -8,11 +8,11 @@ from typing import List, Optional
 from datetime import datetime
 import os
 import json
+from app.core.config import settings
 
 router = APIRouter()
 
-# Demo mode check
-DEMO_MODE = os.getenv('DEMO_MODE', 'false').lower() == 'true'
+DEMO_MODE = bool(settings.DEMO_MODE)
 
 def load_mock_analytics():
     """Load mock analytics data"""
