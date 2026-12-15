@@ -1,46 +1,32 @@
 // src/layouts/AuthLayout.jsx
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  useGetMeQuery
-} from '../features/api/user.api';
-import {
-  setCredentials,
-  logout
-} from '../features/auth/authSlice';
-import {
-  useNavigate,
-  useLocation,
-  Navigate
-} from 'react-router-dom';
+import { useGetMeQuery } from '../features/api/user.api';
+import { setCredentials, logout } from '../features/auth/authSlice';
+import { Navigate, useLocation } from 'react-router-dom';
 import Loader from '../components/Loader';
+import { dashboardPath } from '../utils/dashboardPath';
 
-export default function AuthLayout({ children, authentication = true, roles=[] }) {
+export default function AuthLayout({ children, authentication = true, roles = [] }) {
   const dispatch = useDispatch();
-  const { user, isAuthenticated, token } = useSelector((s) => s.auth);
+  const { isAuthenticated, token, user } = useSelector((s) => s.auth);
   const { data, isLoading, error } = useGetMeQuery(undefined, {
-    skip: !token, // Only fetch if we have a token
+    skip: !token,
     refetchOnMountOrArgChange: true,
   });
 
-
-  const navigate = useNavigate();
   const location = useLocation();
 
-  // Hydrate Redux when query succeeds
   useEffect(() => {
     if (data) {
       dispatch(setCredentials({ user: data, access_token: token }));
     }
   }, [data, dispatch, token]);
 
-  // When authentication is required...
   if (authentication) {
-    // 1) still checking the cookie? show loader
     if (isLoading) {
       return <Loader fullScreen />;
     }
-    // 2) check error or no user => force login
     if (error || !data) {
       dispatch(logout());
       return (
@@ -52,22 +38,20 @@ export default function AuthLayout({ children, authentication = true, roles=[] }
       );
     }
 
-    // Enforce roles if provided
     if (roles.length > 0 && !roles.includes(data.role)) {
-      return <Navigate to="/home" replace />;
+      return <Navigate to={dashboardPath(data)} replace />;
     }
 
-    // else we have a valid user
-    
     return <>{children}</>;
   }
 
-  // For public pages (login/signup):
-  // If we're done loading and already authenticated, send home
+  // Public pages (login/signup): redirect if already authenticated
   if (!authentication && !isLoading && isAuthenticated) {
-    const from = location.state?.from || "/home";
-    return <Navigate to={from} replace />;
+    const from = location.state?.from;
+    const safeFrom =
+      from && from !== '/login' && from !== '/signup' ? from : dashboardPath(data || user);
+    return <Navigate to={safeFrom} replace />;
   }
-  // Otherwise render the public page immediately
+
   return <>{children}</>;
 }

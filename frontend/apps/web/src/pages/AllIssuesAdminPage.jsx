@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGetIssuesQuery } from '@/features/api/issues.api';
 import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import {
   Card, CardContent, CardHeader, CardTitle,
 } from '@/components/ui/card';
@@ -14,15 +15,24 @@ import { toast } from 'sonner';
 
 export default function AllIssuesAdminPage() {
   const { user } = useSelector((s) => s.auth);
+  const [searchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
+  const [search, setSearch] = useState(searchParams.get('search') || '');
   const [sortBy, setSortBy] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
   const [selectedIssue, setSelectedIssue] = useState(null);
 
+  useEffect(() => {
+    const q = searchParams.get('search') || '';
+    setSearch(q);
+  }, [searchParams]);
+
   const { data: issues, isLoading, refetch } = useGetIssuesQuery({
     status: statusFilter || undefined,
     category: categoryFilter || undefined,
+    search: search || undefined,
     sort: sortBy,
   });
 
@@ -47,11 +57,14 @@ export default function AllIssuesAdminPage() {
 
   const categoryOptions = ["Open Garbage Dump", "Plastic Pollution", "Open Burning", "Water Body Pollution", "Construction Waste", "Electronic Waste (E-Waste)", "Biomedical Waste", "Green Space Degradation", "Drainage Blockage", "Water Pollution / Contaminated Water", "Garbage Overflow", "Illegal Dumping / Litter", "Other Environmental Issues"];
 
-  // Filter issues by admin's department
-  const filteredIssues = issues?.filter(issue => {
-    // Show issues from admin's department
+  // Filter by department + optional priority preset
+  const filteredIssues = issues?.filter((issue) => {
     if (user?.department && issue.assigned_department !== user.department) {
       return false;
+    }
+    if (priorityFilter) {
+      const p = (issue.priority || '').toLowerCase();
+      if (p !== priorityFilter.toLowerCase()) return false;
     }
     return true;
   }) || [];

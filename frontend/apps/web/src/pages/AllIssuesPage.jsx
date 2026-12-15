@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { setSelectedIssue } from '@/store/slices/uiSlice';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
 import { toast } from 'sonner';
@@ -20,8 +20,9 @@ import {
 } from 'lucide-react';
 
 export default function AllIssuesPage() {
+  const [searchParams] = useSearchParams();
   // State for the immediate input value
-  const [searchTerm, setSearchTerm] = useState(''); 
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
   const [status, setStatus] = useState('');
   const [category, setCategory] = useState('');
   const [ward, setWard] = useState('');
@@ -30,6 +31,11 @@ export default function AllIssuesPage() {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q != null) setSearchTerm(q);
+  }, [searchParams]);
 
   // Report sheet state
   const [isReportOpen, setIsReportOpen] = useState(false);

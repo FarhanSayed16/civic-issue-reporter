@@ -102,7 +102,7 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Environmental Dashboard</h1>
           <p className="text-gray-600">
-            {user?.name ? `Welcome, ${user.name}. ` : ''}Monitor and manage environmental reports in your jurisdiction.
+            {user?.full_name ? `Welcome, ${user.full_name}. ` : ''}Monitor and manage environmental reports in your jurisdiction.
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -135,7 +135,7 @@ export default function AdminDashboardPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate('/issues/admin')}
+                onClick={() => navigate('/issues')}
                 className="flex items-center gap-2"
               >
                 <UserCheck className="h-4 w-4" />
@@ -144,7 +144,7 @@ export default function AdminDashboardPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate('/issues/admin')}
+                onClick={() => navigate('/issues')}
                 className="flex items-center gap-2"
               >
                 <Settings className="h-4 w-4" />
