@@ -151,7 +151,11 @@ class Settings(BaseSettings):
     @property
     def is_postgres(self) -> bool:
         url = (self.DATABASE_URL or "").lower()
-        return url.startswith("postgresql") or url.startswith("postgres")
+        return (
+            url.startswith("postgresql")
+            or url.startswith("postgres")
+            or "+psycopg" in url
+        )
 
 
 settings = Settings()

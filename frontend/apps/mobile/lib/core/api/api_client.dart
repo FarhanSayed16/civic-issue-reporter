@@ -1,33 +1,22 @@
-// File: E:/civic-issue-reporter/apps/mobile/lib/core/api/api_client.dart
-
 import 'package:dio/dio.dart';
+import 'api_config.dart';
 
-// Create Dio instance with configuration
+/// Shared Dio client — points at live Render by default, or local via dart-define.
 final Dio dio = _createDio();
 
 Dio _createDio() {
   final dioInstance = Dio(
     BaseOptions(
-      // ⚠️ IMPORTANT: Update this URL based on your setup
-      // - Android Emulator: http://10.0.2.2:8585/
-      // - iOS Simulator: http://127.0.0.1:8585/
-      // - Physical Device with Dev Tunnel: https://YOUR-DEV-TUNNEL-URL/
-      // - Physical Device with ADB: http://localhost:8585/ (after: adb reverse tcp:8585 tcp:8585)
-      // - Flutter Web: http://localhost:8585/
-      
-      // TODO: Replace with your VS Code developer tunnel URL
-      // Get it from VS Code: Ports tab > Right-click port 8585 > Copy Address
-      baseUrl: 'http://192.168.0.101:8585',
-      
-      // ⬆️ Increased timeouts to handle slower connections and image uploads
-      // Note: For large image uploads, we override these per-request with longer timeouts
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 60), // Increased for image uploads
-      sendTimeout: const Duration(seconds: 90), // Increased for large base64 image uploads
+      baseUrl: ApiConfig.baseUrl,
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 60),
+      sendTimeout: const Duration(seconds: 90),
+      headers: {
+        'Accept': 'application/json',
+      },
     ),
   );
 
-  // Add logging interceptor for debugging
   dioInstance.interceptors.add(
     LogInterceptor(
       requestBody: true,
@@ -40,4 +29,3 @@ Dio _createDio() {
 
   return dioInstance;
 }
-

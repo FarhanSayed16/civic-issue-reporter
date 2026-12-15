@@ -5,9 +5,13 @@ services:
     runtime: python
     rootDir: civic_issue_backend
     plan: free
+    # Pin Python — do NOT use 3.14 (breaks / untested with our stack)
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: APP_ENV
         value: production
       - key: DB_SCHEMA
@@ -20,6 +24,9 @@ services:
         value: cloudinary
       - key: CLOUDINARY_FOLDER
         value: swachhcity
+      # Set to your public Render URL, e.g. https://swachhcity-api.onrender.com
+      - key: API_PUBLIC_URL
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY

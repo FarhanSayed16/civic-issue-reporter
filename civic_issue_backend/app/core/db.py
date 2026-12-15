@@ -6,12 +6,23 @@ from app.core.config import settings
 
 
 def _normalize_database_url(url: str) -> str:
-    """Normalize postgres schemes; strip Prisma-only query keys SQLAlchemy may choke on."""
+    """Normalize postgres schemes for SQLAlchemy + psycopg2-binary.
+
+    SQLAlchemy 2.1+ maps bare ``postgresql://`` to the **psycopg v3** dialect
+    (``import psycopg``), which is NOT in our requirements. We ship
+    ``psycopg2-binary``, so force ``postgresql+psycopg2://``.
+    Also strip Prisma-only query keys SQLAlchemy may choke on.
+    """
     if not url:
         return url
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://") :]
-    # SQLAlchemy / psycopg2 ignore unknown options mostly; strip schema= (Prisma)
+    # Force psycopg2 driver (matches requirements.txt) — avoids Render crash:
+    # ModuleNotFoundError: No module named 'psycopg'
+    if url.startswith("postgresql+psycopg://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql+psycopg://") :]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql://") :]
     if "?" in url:
         base, query = url.split("?", 1)
         parts = []

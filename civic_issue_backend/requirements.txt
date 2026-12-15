@@ -1,8 +1,10 @@
 # Core production dependencies (free-tier friendly)
 fastapi==0.95.2
 uvicorn[standard]>=0.21.1
-sqlalchemy>=2.0.35
+# Keep <2.1 optional; URL normalizer forces postgresql+psycopg2 regardless
+sqlalchemy>=2.0.35,<2.2
 alembic>=1.11.1
+# Driver used by create_engine("postgresql+psycopg2://...")
 psycopg2-binary>=2.9.9
 python-jose>=3.3.0
 passlib[bcrypt]>=1.7.4
