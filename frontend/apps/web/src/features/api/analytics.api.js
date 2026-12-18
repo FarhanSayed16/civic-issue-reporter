@@ -37,7 +37,13 @@ export const analyticsApi = apiSlice.injectEndpoints({
     }),
 
     getAnalyticsHeatmap: builder.query({
-      query: () => '/analytics/heatmap',
+      query: ({ status, category } = {}) => {
+        const params = new URLSearchParams();
+        if (status) params.set('status', status);
+        if (category) params.set('category', category);
+        const query = params.toString();
+        return `/analytics/heatmap${query ? `?${query}` : ''}`;
+      },
       providesTags: ['Analytics'],
     }),
   }),
