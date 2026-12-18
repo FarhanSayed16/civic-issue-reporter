@@ -1,0 +1,95 @@
+@startuml SwachhCity_Issue_Lifecycle_DSA_Flow
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.4
+
+skinparam activity {
+  BackgroundColor #DBEAFE
+  BorderColor #2563EB
+  FontColor #1E3A8A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+  DiamondFontColor #78350F
+  StartColor #2563EB
+  EndColor #059669
+  BarColor #64748B
+}
+
+skinparam note {
+  BackgroundColor #F0FDF4
+  BorderColor #16A34A
+  FontColor #14532D
+}
+
+title **SwachhCity — Issue Lifecycle Flowchart (DSA Highlighted)**\nFrom citizen report → assignment → admin resolution
+
+|Citizen Mobile|
+start
+:Open report form\n**Photo + GPS + description**;
+:Compress image\n(client-side);
+:POST /issues\n(+ JWT);
+
+|Backend API|
+:Authenticate JWT\n(**HS256 decode**);
+
+if (DEMO_MODE?) then (yes)
+  :Skip duplicate gate;
+else (no)
+  :**Duplicate check**\nmedia URL / filename\n**list scan** last 30 days;
+  if (Similar media found?) then (yes)
+    :HTTP **409** + duplicate ids;
+    |Citizen Mobile|
+    :Show "View existing"\n→ Issue detail;
+    stop
+  else (no)
+  endif
+endif
+
+|Backend API|
+:Store media URL\n(Cloudinary / local);
+:**NLP priority**\nkeyword sets + weights\n→ high | medium | low;
+:severity_score ∈ [0,1];
+:**Hash map** lookup\ncategory → department;
+:**Greedy assignment**\ncount open tickets per admin\nsort ascending → pick min load;
+:INSERT Issue row\n(**relational table**);
+
+|Admin Web|
+:Issue appears in\ndepartment queue\n(**ORDER BY** priority / date);
+
+if (Admin action?) then (resolve)
+  :status = resolved;
+  :Trust **+10** (clamp ≤ 100);
+elseif (mark spam) then
+  :status = spam;
+  :Trust **−10** (clamp ≥ 0);
+else (in progress)
+  :status = in_progress;
+endif
+
+|Citizen Mobile|
+:Refresh feed / My Reports\n(**list + TTL cache**);
+:Profile shows trust / Eco-Score;
+stop
+
+legend right
+  |= Step type |= Meaning |
+  | <#DBEAFE> | Process |
+  | <#FEF3C7> | Decision |
+  | Green notes | DSA / DS call-out |
+endlegend
+
+note right
+  **DSA used in this flow**
+  • List scan (duplicates)
+  • Sets + weighted score (NLP)
+  • Dict (dept map)
+  • Greedy min-load (assignment)
+  • Bounded arithmetic (trust)
+end note
+
+@enduml

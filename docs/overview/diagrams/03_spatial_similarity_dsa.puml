@@ -1,0 +1,81 @@
+@startuml SwachhCity_Spatial_Similarity_DSA
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam ArrowColor #475569
+skinparam ArrowThickness 1.5
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #94A3B8
+  FontColor #0F172A
+}
+
+skinparam card {
+  BorderThickness 1.5
+}
+
+title **SwachhCity — Spatial & Similarity DSA**\nHaversine · Jaccard · Heatmap · Locality Map
+
+' ========== LEFT: Duplicate AI path ==========
+rectangle "**① AI Duplicate Detection**\n``POST /ai/duplicates``\n``ai_service.find_duplicates``" as DupBox #EFF6FF {
+  card "**Input**\nnew (lat, lng, desc, category)\n+ list of existing issues" as DupIn #DBEAFE
+  card "**For each existing issue**\n**Haversine** distance O(1)\nradius default **0.2 km**" as Hav #FEF3C7
+  card "**Text tokens → SET**\n**Jaccard** = |A∩B| / |A∪B|\nthreshold **≥ 0.3**" as Jac #FEF3C7
+  card "**Decision**\ndistance OK **AND**\n(same category **OR** Jaccard OK)\n→ collect issue id" as Dec #FFEDD5
+  card "**Output**\nList[duplicate_ids]" as DupOut #DCFCE7
+}
+
+DupIn -down-> Hav
+Hav -down-> Jac
+Jac -down-> Dec
+Dec -down-> DupOut
+
+' ========== MIDDLE: Heatmap ==========
+rectangle "**② Heatmap Aggregation**\n``GET /analytics/heatmap``\n``analytics_service.get_heatmap_data``" as HeatBox #ECFDF5 {
+  card "**Input**\nall issues (optional filters)" as HeatIn #D1FAE5
+  card "**Data structure: HASH MAP**\nkey = (round(lat,4), round(lng,4))\nvalue = {count, category, status}" as HeatDS #A7F3D0
+  card "**Algorithm**\nSingle pass O(n)\nbucket++ per report" as HeatAlg #FEF3C7
+  card "**Output**\nHeatmapPoint[] for admin map" as HeatOut #DCFCE7
+}
+
+HeatIn -down-> HeatDS
+HeatDS -down-> HeatAlg
+HeatAlg -down-> HeatOut
+
+' ========== RIGHT: Mobile locality ==========
+rectangle "**③ Mobile Locality Filter**\n``issue_map_screen.dart``" as MapBox #F5F3FF {
+  card "**Input**\nuser GPS + public issues" as MapIn #EDE9FE
+  card "**Haversine** vs each issue\nkeep if distance **≤ 5 km**" as MapHav #FEF3C7
+  card "**Bounds** min/max lat/lng\nfit camera to markers" as MapBound #FEF3C7
+  card "**Output**\nnearby markers + circle overlay" as MapOut #DCFCE7
+}
+
+MapIn -down-> MapHav
+MapHav -down-> MapBound
+MapBound -down-> MapOut
+
+' ========== Bottom: formulas ==========
+rectangle "**Formulas (viva)**" as Formulas #FFF7ED {
+  card "**Haversine**\na = sin²(Δφ/2) + cos φ1·cos φ2·sin²(Δλ/2)\nd = 2R · atan2(√a, √(1−a))\nR ≈ 6371 km" as F1 #FFEDD5
+  card "**Jaccard**\nJ(A,B) = |A ∩ B| / |A ∪ B|\nA,B = word token sets" as F2 #FFEDD5
+  card "**Heatmap key**\nbucket = (round(lat,4),\nround(lng,4))" as F3 #FFEDD5
+}
+
+note bottom of Formulas
+  **Complexity:** Haversine / Jaccard per pair O(1)–O(tokens);
+  full duplicate or heatmap scan **O(n)** over issues.
+  No Dijkstra / BFS / DBSCAN in this product — intentional.
+end note
+
+legend right
+  |= Color |= Role |
+  | <#FEF3C7> | Algorithm step |
+  | <#DCFCE7> | Output |
+  | <#DBEAFE> / <#D1FAE5> / <#EDE9FE> | Inputs by pipeline |
+endlegend
+
+@enduml

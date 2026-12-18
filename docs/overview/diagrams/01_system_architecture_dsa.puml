@@ -1,0 +1,113 @@
+@startuml SwachhCity_System_Architecture_DSA
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam ArrowColor #475569
+skinparam ArrowThickness 1.5
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #CBD5E1
+  FontColor #0F172A
+  FontStyle bold
+  FontSize 14
+}
+
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #3B82F6
+  FontColor #1E3A8A
+  FontSize 12
+}
+
+skinparam database {
+  BackgroundColor #ECFDF5
+  BorderColor #10B981
+  FontColor #065F46
+}
+
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #F59E0B
+  FontColor #78350F
+  FontSize 11
+}
+
+title **SwachhCity — System Architecture & DSA Placement**\nCivic Environmental Issue Reporter
+
+actor "Citizen\n(Flutter App)" as Citizen #DBEAFE
+actor "Admin\n(React Web)" as Admin #E0E7FF
+
+package "Presentation Layer" as Present #F1F5F9 {
+  component "**Mobile Client**\nGPS · Camera · Map\n─── DSA ───\n• Haversine (5 km filter)\n• List sort (priority)\n• TTL cache (KV map)" as Mobile
+  component "**Web Dashboard**\nQueues · Map · Analytics\n─── DSA ───\n• Heatmap render\n• Ordered worklists" as Web
+}
+
+package "Application Layer — FastAPI" as App #EFF6FF {
+  component "**Auth Service**\nAES-GCM · bcrypt · JWT" as Auth
+  component "**Issue Service**\nCreate · BBox query\nGreedy assignment\nTrust clamp · Dup media" as Issue
+  component "**AI Service**\nHaversine · Jaccard\nYOLO · Severity" as AI
+  component "**NLP Service**\nKeyword weights\nPriority / severity" as NLP
+  component "**Analytics**\nHash-map heatmap\nCounter stats" as Analytics
+  component "**Realtime**\nWebSocket multimap\nuser → connections[]" as WS
+}
+
+package "Data Layer" as Data #ECFDF5 {
+  database "**PostgreSQL / SQLite**\nTables: User · Issue\nUpvote · Message · Notif\n(Relational store)" as DB
+  component "**Cloudinary / Storage**\nMedia URLs" as Storage
+}
+
+Citizen --> Mobile
+Admin --> Web
+Mobile --> Auth : REST + JWT
+Mobile --> Issue
+Mobile --> AI : optional
+Web --> Auth
+Web --> Issue
+Web --> Analytics
+Web --> AI
+
+Auth --> DB
+Issue --> DB
+Issue --> Storage
+Issue --> NLP
+Issue --> AI
+Analytics --> DB
+AI --> DB
+WS --> DB
+
+note right of Issue
+  **Core DSA on create**
+  1. Media duplicate check
+  2. NLP priority score
+  3. Category→Dept **hash map**
+  4. **Greedy** least-load assign
+end note
+
+note left of AI
+  **Spatial + text DSA**
+  Haversine ≤ 0.2 km
+  AND (same category
+  OR Jaccard ≥ 0.3)
+end note
+
+note bottom of Analytics
+  **Heatmap DS**
+  Dict[(round lat,lng) → count]
+  One-pass aggregation O(n)
+end note
+
+legend right
+  |= Color |= Layer |
+  | <#EFF6FF> | Application / API |
+  | <#ECFDF5> | Persistence |
+  | <#DBEAFE> | Citizen |
+  | <#E0E7FF> | Admin |
+endlegend
+
+@enduml
