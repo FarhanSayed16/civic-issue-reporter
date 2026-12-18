@@ -38,7 +38,7 @@ class AnalyticsService:
         today = datetime.now().date()
         resolved_today = len([
             issue for issue in issues 
-            if issue.status == "resolved" and 
+            if issue.status == "resolved" and issue.updated_at and
             issue.updated_at.date() == today
         ])
         
@@ -64,6 +64,29 @@ class AnalyticsService:
         # Top category
         categories = Counter(issue.category for issue in issues)
         top_category = categories.most_common(1)[0][0] if categories else "None"
+
+        # Fastest responding assignee: lowest average resolution time.
+        from collections import defaultdict
+        from app.models.user import User
+
+        admin_hours = defaultdict(list)
+        for issue in resolved_issues:
+            if not issue.assigned_admin_id or not issue.updated_at or not issue.created_at:
+                continue
+            hours = (issue.updated_at - issue.created_at).total_seconds() / 3600
+            if hours >= 0:
+                admin_hours[issue.assigned_admin_id].append(hours)
+
+        top_ward = None
+        if admin_hours:
+            best_id = min(admin_hours, key=lambda i: sum(admin_hours[i]) / len(admin_hours[i]))
+            admin_user = self.db.query(User).filter(User.id == best_id).first()
+            top_ward = admin_user.full_name if admin_user else None
+        if not top_ward:
+            departments = Counter(
+                issue.assigned_department for issue in issues if issue.assigned_department
+            )
+            top_ward = departments.most_common(1)[0][0] if departments else "—"
         
         return StatsResponse(
             total_issues=total_issues,
@@ -73,6 +96,7 @@ class AnalyticsService:
             resolved_this_week=resolved_this_week,
             avg_resolution_time_hours=round(avg_resolution_time_hours, 2),
             top_category=top_category,
+            top_ward=top_ward,
         )
     
     def get_heatmap_data(self, status: Optional[str] = None, category: Optional[str] = None, department: Optional[str] = None):
