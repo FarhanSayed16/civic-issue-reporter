@@ -1,0 +1,136 @@
+@startuml SwachhCity_DSA_NLP_AI_Combined
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.6
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #1E293B
+
+skinparam activity {
+  BackgroundColor #DBEAFE
+  BorderColor #2563EB
+  FontColor #1E3A8A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+  DiamondFontColor #78350F
+  StartColor #1D4ED8
+  EndColor #059669
+  BarColor #64748B
+}
+
+skinparam note {
+  BackgroundColor #F0FDF4
+  BorderColor #16A34A
+  FontColor #14532D
+  FontSize 11
+}
+
+title **SwachhCity — Unified DSA + NLP + AI Flow**\nWhat to show the evaluator: where algorithms & data structures are applied
+
+|Citizen Input|
+start
+:New environmental report\n**photo + GPS (lat,lng) + description + category**;
+
+|① Spatial DSA — Geometry|
+:**Haversine distance**\nO(1) great-circle km between points\nEarth radius R ≈ 6371 km;
+note right
+  **DS:** scalar math on lat/lng pairs
+  **Used in:** AI duplicates (0.2 km)
+  and mobile map locality (5 km)
+end note
+
+|② Similarity DSA — Sets|
+:Tokenize description → **SET** of words;
+:**Jaccard similarity**\nJ(A,B) = |A ∩ B| / |A ∪ B|;
+note right
+  **DS:** Hash **Set** of tokens
+  **Threshold:** J ≥ 0.3 with
+  same category OR near location
+  File: ``ai_service.py``
+end note
+
+if (Near (Haversine) AND\n(same category OR Jaccard OK)?) then (yes — likely duplicate)
+  :Return **List[duplicate_ids]**\n(linear scan O(n) over issues);
+  stop
+else (no — treat as new)
+endif
+
+|③ AI — Computer Vision|
+:Run **YOLO** on photo\n(optional model ``best.pt``);
+:Filter labels via **Set** membership\n(allowed_labels);
+:**Sort** detections by confidence ↓\n(comparison sort, not a heap);
+:**Severity heuristic**\nblend top confidences + hazard words;
+note right
+  **DSA angle:** set filter + sorting
+  **AI angle:** CNN detector (YOLO)
+  File: ``ai_service.detect_issue_from_image``
+end note
+
+|④ NLP — Priority Scoring|
+:Count urgency keywords\n(**dict / lists** of high·medium·low terms);
+:TextBlob sentiment magnitude;
+:Weighted score → thresholds;
+if (score ≥ 0.7?) then (high)
+  :priority = **high**;
+elseif (score ≥ 0.3?) then (medium)
+  :priority = **medium**;
+else (low)
+  :priority = **low**;
+endif
+:Also store severity_score ∈ [0,1];
+note right
+  **DS:** keyword **maps** + counters
+  **Algo:** weighted rule scoring
+  File: ``nlp_service.py``
+end note
+
+|⑤ Routing DSA — Maps + Greedy|
+:**Hash map** lookup\ncategory → department;
+:Load candidate admins (list);
+:Count open issues per admin\n(**new** + **in_progress**);
+:**Greedy assignment**\nsort by load ascending → pick minimum;
+note right
+  **DS:** Dict (dept map), List, counts
+  **Algo:** greedy load balancing
+  File: ``issue_service._assign_admin``
+  Not Hungarian / optimal matching
+end note
+
+|⑥ Persist + Analytics DSA|
+:INSERT into relational **Issue** table;
+:**Heatmap hash map**\nkey = (round(lat,4), round(lng,4))\nbucket count++;
+:**Counter** stats by status/category;
+note right
+  **DS:** Dict buckets, Counter
+  **Algo:** single-pass O(n) aggregation
+  File: ``analytics_service.get_heatmap_data``
+end note
+
+|⑦ Trust feedback|
+if (Admin resolves?) then (yes)
+  :trust_score = min(100, trust+10);
+elseif (marked spam?) then (yes)
+  :trust_score = max(0, trust-10);
+else (in progress)
+endif
+
+stop
+
+legend right
+  |= Block |= Focus for viva |
+  | ① Spatial | Haversine geometry |
+  | ② Similarity | Sets + Jaccard |
+  | ③ AI | YOLO + sort + severity |
+  | ④ NLP | Keyword maps + weighted score |
+  | ⑤ Routing | Dict + **greedy** assign |
+  | ⑥ Analytics | Hash-map heatmap + Counter |
+  | ⑦ Trust | Clamped arithmetic |
+endlegend
+
+caption **One diagram for the evaluator:** DSA (Haversine, Jaccard, maps, greedy, heat buckets) + NLP (priority) + AI (YOLO) in the real SwachhCity pipeline.
+
+@enduml
