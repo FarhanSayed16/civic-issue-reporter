@@ -1,0 +1,59 @@
+@startuml SwachhCity_DSA_Simple
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam ArrowColor #334155
+skinparam ArrowThickness 2
+
+skinparam activity {
+  BackgroundColor #DBEAFE
+  BorderColor #2563EB
+  FontColor #1E3A8A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+  DiamondFontColor #78350F
+  StartColor #1D4ED8
+  EndColor #059669
+}
+
+title **SwachhCity — DSA + NLP + AI (Simple Overview)**
+
+start
+
+:Citizen report\n**photo + GPS + text**;
+
+:**Haversine**\nnear existing issues?;
+note right: Spatial DSA
+
+:**Jaccard**\nsimilar words? (sets);
+note right: Similarity DSA
+
+if (Duplicate?) then (yes)
+  :Show existing report;
+  stop
+else (no)
+endif
+
+:**YOLO + NLP**\nphoto tags · priority score;
+note right: AI + NLP
+
+:**Greedy assign**\nleast-loaded admin\n(dept hash map);
+note right: Assignment DSA
+
+:**Heatmap buckets**\ncount by rounded lat/lng;
+note right: Analytics DSA
+
+:Save issue · update trust;
+stop
+
+legend right
+  |= Step |= Type |
+  | Haversine / Jaccard / Greedy / Heatmap | **DSA** |
+  | YOLO | **AI** |
+  | Priority keywords | **NLP** |
+endlegend
+
+@enduml
