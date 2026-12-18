@@ -63,10 +63,41 @@ export default function ReportsPage() {
 
   // Centralizing status styles for consistency
   const statusStyles = {
-    new: { color: 'blue', Icon: Hourglass },
-    in_progress: { color: 'yellow', Icon: Clock },
-    resolved: { color: 'green', Icon: CheckCircle2 },
-    default: { color: 'slate', Icon: Archive },
+    new: {
+      Icon: Hourglass,
+      border: 'border-blue-500',
+      bubble: 'bg-blue-100',
+      icon: 'text-blue-600',
+      badge: 'border-blue-300 text-blue-700 bg-blue-50',
+    },
+    in_progress: {
+      Icon: Clock,
+      border: 'border-amber-500',
+      bubble: 'bg-amber-100',
+      icon: 'text-amber-600',
+      badge: 'border-amber-300 text-amber-700 bg-amber-50',
+    },
+    resolved: {
+      Icon: CheckCircle2,
+      border: 'border-green-500',
+      bubble: 'bg-green-100',
+      icon: 'text-green-600',
+      badge: 'border-green-300 text-green-700 bg-green-50',
+    },
+    default: {
+      Icon: Archive,
+      border: 'border-slate-400',
+      bubble: 'bg-slate-100',
+      icon: 'text-slate-600',
+      badge: 'border-slate-300 text-slate-700 bg-slate-50',
+    },
+  };
+
+  const statusLabel = (status) => {
+    if (status === 'new') return 'Reported';
+    if (status === 'in_progress') return 'Cleanup in progress';
+    if (status === 'resolved') return 'Cleaned up';
+    return (status || 'Unknown').replace('_', ' ');
   };
 
   // Storing stat card data in an array for cleaner rendering - Reordered for maximum impact
@@ -78,7 +109,7 @@ export default function ReportsPage() {
     { title: "Total Reports Filed", subtitle: "Citizens monitoring environment", value: stats?.total_issues, icon: <List className="h-5 w-5 text-slate-400" />, className: "lg:col-span-2", trend: "All time" },
     { title: "Cleanups This Week", subtitle: "Weekly progress", value: stats?.resolved_this_week, icon: <Archive className="h-5 w-5 text-green-400" /> },
     { title: "Top Category", subtitle: "Most reported issue", value: stats?.top_category, icon: <Star className="h-5 w-5 text-amber-500" /> },
-    { title: "Top Authority", subtitle: "Fastest responding", value: stats?.top_ward, icon: <Building className="h-5 w-5 text-indigo-500" />, className: "lg:col-span-2" },
+    { title: "Top Authority", subtitle: "Fastest responding", value: isLoadingStats ? undefined : (stats?.top_ward || '—'), icon: <Building className="h-5 w-5 text-indigo-500" />, className: "lg:col-span-2" },
   ];
 
   return (
@@ -164,33 +195,35 @@ export default function ReportsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {heatmapData.map((issue) => {
-                const statusInfo = statusStyles[issue.status] || statusStyles.default;
+              {heatmapData.map((point, index) => {
+                const statusInfo = statusStyles[point.status] || statusStyles.default;
+                const lat = point.lat ?? point.latitude;
+                const lng = point.lng ?? point.longitude;
+                const hasCoords = Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
+                const count = point.count || 1;
                 return (
-                  <Card key={issue.id} className={`overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5 border-t-4 border-${statusInfo.color}-500`}>
+                  <Card key={`${lat}-${lng}-${index}`} className={`overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5 border-t-4 ${statusInfo.border}`}>
                     <CardHeader className="flex-row gap-4 items-center space-y-0 pb-2">
-                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-${statusInfo.color}-100`}>
-                        <statusInfo.Icon className={`h-5 w-5 text-${statusInfo.color}-600`} />
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${statusInfo.bubble}`}>
+                        <statusInfo.Icon className={`h-5 w-5 ${statusInfo.icon}`} />
                       </div>
-                      <div className="flex-1">
-                        <CardTitle className="text-lg">Environmental Report #{issue.id}</CardTitle>
+                      <div className="flex-1 min-w-0">
+                        <CardTitle className="text-base leading-snug">{point.category || 'Environmental report'}</CardTitle>
+                        <p className="text-xs text-slate-500 mt-0.5">{count} report{count === 1 ? '' : 's'} at this spot</p>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-2 pt-2">
                        <div className="text-sm text-slate-500 flex items-center gap-2">
                          <Tag size={14} />
-                         <span>{issue.category}</span>
+                         <span className="truncate">{point.category || 'Uncategorized'}</span>
                        </div>
                        <div className="text-xs text-slate-400 flex items-center gap-2">
                          <MapPin size={14} />
-                         <span>{`${issue.latitude}, ${issue.longitude}`}</span>
+                         <span>{hasCoords ? `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}` : 'Location unavailable'}</span>
                        </div>
                        <div className="pt-2">
-                         <Badge variant={issue.status === 'resolved' ? 'default' : 'outline'} className={`capitalize border-${statusInfo.color}-300 text-${statusInfo.color}-700 bg-${statusInfo.color}-50`}>
-                            {issue.status === 'new' ? 'Reported' : 
-                             issue.status === 'in_progress' ? 'Cleanup In Progress' : 
-                             issue.status === 'resolved' ? 'Cleaned Up' : 
-                             issue.status.replace('_', ' ')}
+                         <Badge variant="outline" className={`capitalize ${statusInfo.badge}`}>
+                            {statusLabel(point.status)}
                          </Badge>
                        </div>
                     </CardContent>
